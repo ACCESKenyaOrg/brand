@@ -1,0 +1,20 @@
+{
+  "name": "acces-brand",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "format": "biome format --write . && rumdl fmt .",
+    "verify": "biome ci --error-on-warnings . && rumdl check --deny-config-warnings . && tsc --noEmit && node --test \"tests/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.11",
+    "rumdl": "^0.4.1",
+    "typescript": "^7.0.2"
+  }
+}
