@@ -528,7 +528,12 @@ test("each signature opens with numbered steps for both Outlooks, then the signa
   for (const { file, logo, width } of SIGNATURES) {
     const html = await readSignature(file);
     const { text } = inspectSignature(html);
-    for (const steps of ["Settings → Account → Signatures", "File → Options → Mail → Signatures"]) {
+    const menus = [
+      "Settings → Accounts → Signatures",
+      "Add signature",
+      "File → Options → Mail → Signatures",
+    ];
+    for (const steps of menus) {
       assert.ok(text.includes(steps), `${file}: ${steps}`);
     }
     for (const word of [
