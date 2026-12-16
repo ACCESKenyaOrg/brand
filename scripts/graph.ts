@@ -799,7 +799,6 @@ export function credentialsFromEnv(env: Environment): GraphCredentials {
   const clientSecret = read("AZURE_CLIENT_SECRET");
   if (clientSecret !== undefined) return { tenantId, clientId, clientSecret };
   throw new Error(
-    "Missing GitHub's token for Microsoft: give the job `permissions: id-token: write` " +
-      "(or set AZURE_CLIENT_SECRET, if the owner chose a client secret)",
+    "Missing GitHub's token for Microsoft: give the job `permissions: id-token: write`",
   );
 }

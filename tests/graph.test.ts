@@ -173,7 +173,10 @@ test("missing credentials name the variable, never a value", () => {
   ]) {
     assert.throws(
       () => credentialsFromEnv(env),
-      named(/AZURE_CLIENT_SECRET[\s\S]*id-token: write|id-token: write[\s\S]*AZURE_CLIENT_SECRET/),
+      (error: unknown) =>
+        named(/`permissions: id-token: write`/)(error) &&
+        error instanceof Error &&
+        !/secret/i.test(error.message),
     );
   }
   assert.deepEqual(credentialsFromEnv({ ...ids, ...github, AZURE_CLIENT_SECRET: "test-secret" }), {

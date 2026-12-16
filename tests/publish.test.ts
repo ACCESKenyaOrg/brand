@@ -74,6 +74,8 @@ class FakeSite implements SiteOps {
   seenLibraries = new Set<string>();
   seenPages = new Map<string, string>();
   creates = 0;
+  /** Each look into a library, as `exists <name>` or `hasItems <name>`. */
+  checked: string[] = [];
 
   constructor(setup: Setup) {
     this.setup = setup;
@@ -163,8 +165,14 @@ class FakeSite implements SiteOps {
           webUrl: addressOf(path),
         };
       },
-      exists: async (path) => library.files.has(path) || library.folders.has(path),
-      hasItems: async () => library.files.size > 0 || library.folders.size > 0,
+      exists: async (path) => {
+        this.checked.push(`exists ${name}`);
+        return library.files.has(path) || library.folders.has(path);
+      },
+      hasItems: async () => {
+        this.checked.push(`hasItems ${name}`);
+        return library.files.size > 0 || library.folders.size > 0;
+      },
       fileInfo: async (path) => {
         if (!library.files.has(path)) {
           throw new GraphError(`check ${name}/${path}`, 404, "itemNotFound");
@@ -344,7 +352,20 @@ test("makes a missing library, and marks it", async () => {
     const marker = site.library(name).files.get(MARKER_FILE);
     assert.ok(marker);
     assert.equal(new TextDecoder().decode(marker), PAGE_MARKER);
-    assert.equal(PAGE_MARKER, PAGE_MARKER);
+  }
+});
+
+test("a library the run makes is marked at once, without looking for files in it", async () => {
+  const { site, deps } = harness({ libraries: { Templates: [MARKER_FILE] } });
+  allPublished(await publish(ENV, deps));
+  assert.deepEqual(site.made, ["Logos", "Guide"]);
+  assert.deepEqual(site.checked, ["exists Templates"]);
+  for (const name of ["Logos", "Guide"]) {
+    assert.deepEqual(site.library(name).uploads[0], {
+      path: MARKER_FILE,
+      mode: "fail",
+      mayChange: false,
+    });
   }
 });
 

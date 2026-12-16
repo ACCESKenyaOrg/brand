@@ -175,7 +175,10 @@ async function makeLibrary(site: SiteOps, name: Library): Promise<LibraryInfo> {
   }
 }
 
-/** Each library, made if it's missing, and the publisher's: marked, or empty and then marked. */
+/**
+ * Each library, made if it's missing, and the publisher's: marked, or empty and then marked. One
+ * this run made is marked at once: it's the publisher's, so there's nothing to look for in it.
+ */
 async function claimLibraries(site: SiteOps, log: (line: string) => void): Promise<Claimed[]> {
   const existing = await site.libraries();
   const claimed: Claimed[] = [];
@@ -184,8 +187,8 @@ async function claimLibraries(site: SiteOps, log: (line: string) => void): Promi
     const created = info === undefined;
     info ??= await makeLibrary(site, name);
     const drive = site.drive(info.driveId);
-    if (!(await drive.exists(MARKER_FILE))) {
-      if (await drive.hasItems()) {
+    if (created || !(await drive.exists(MARKER_FILE))) {
+      if (!created && (await drive.hasItems())) {
         throw new Error(
           `The library "${name}" holds files the publisher didn't put there, so it won't touch it.`,
         );
