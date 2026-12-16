@@ -1,0 +1,169 @@
+# The brand guide's whole delivery path (README, "Publishing"). Every run builds the guide, the
+# kit, the pages' preview and the SharePoint page models and keeps them with the run, for review: on
+# each pull request that changes what is built, on each such change on main, and when asked. Only a
+# run on main, pushed or asked for, delivers anything: it puts the files and pages in SharePoint
+# once the owner's setup has set SHAREPOINT_SITE_URL, and posts the kit as a GitHub Release. The
+# federated credential signs in from main alone, so a pull request's run never reaches SharePoint
+# or the Release. The three jobs install no packages: they run on Node's built-ins.
+name: Publish the brand guide
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "pages/**"
+      - "assets/**"
+      - "templates/**"
+      - "guide/**"
+      - "scripts/**"
+      - "package.json"
+      - ".nvmrc"
+      - ".github/workflows/brand.yml"
+  pull_request:
+    paths:
+      - "pages/**"
+      - "assets/**"
+      - "templates/**"
+      - "guide/**"
+      - "scripts/**"
+      - "package.json"
+      - ".nvmrc"
+      - ".github/workflows/brand.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+# One run at a time for each branch or pull request: a newer one replaces an older one there. A run
+# on main is never cut off, as it may be halfway through publishing.
+concurrency:
+  group: brand-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Build the guide and the kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install pandoc
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends pandoc
+
+      # Ubuntu blocks the user namespaces Chrome's sandbox needs. The runner is thrown away after
+      # the job, so the setting goes with it.
+      - name: Let Chrome make its sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Build
+        timeout-minutes: 10
+        run: node scripts/build.ts
+
+      - name: Keep the kit
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brand-kit
+          path: dist/kit/
+          if-no-files-found: error
+
+      - name: Keep the pages' preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pages-preview
+          path: dist/preview/
+          if-no-files-found: error
+
+      - name: Keep the page models
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sharepoint-pages
+          path: dist/sharepoint/
+          if-no-files-found: error
+
+  # Only on main, pushed or asked for, once the owner has set up the site: never a pull request's
+  # run, which the federated credential refuses. This job alone can ask for GitHub's sign-in token,
+  # and its Publish step alone holds the Microsoft values.
+  publish:
+    name: Publish to SharePoint
+    needs: build
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.SHAREPOINT_SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Get the kit
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: brand-kit
+          path: dist/kit
+
+      - name: Get the page models
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sharepoint-pages
+          path: dist/sharepoint
+
+      - name: Publish
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          SHAREPOINT_SITE_URL: ${{ vars.SHAREPOINT_SITE_URL }}
+        run: node scripts/publish.ts
+
+  # Only on main, pushed or asked for. It doesn't wait for the publish job, so a refusal from
+  # SharePoint never holds the kit back. This job alone can write the repository's contents, and it
+  # runs none of the repository's code: it posts the files the build made.
+  release:
+    name: Post the release
+    needs: build
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Get the kit
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: brand-kit
+          path: kit
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          tag="brand-kit-$(date -u +%F)"
+          title="ACCES brand kit, $(date -u '+%-d %B %Y')"
+          notes="The brand guide (PDF and Word), the logo pack and the templates, from commit ${COMMIT}. The newest kit is always at https://github.com/${GH_REPO}/releases/latest"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" kit/* --clobber
+            gh release edit "$tag" --title "$title" --notes "$notes" --latest
+          else
+            gh release create "$tag" kit/* --title "$title" --notes "$notes" --target "$COMMIT" --latest
+          fi
