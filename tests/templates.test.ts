@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -9,6 +10,8 @@ import {
   officePrivacyProblems,
   packFileHashes,
 } from "../scripts/office.ts";
+import { privacyProblems } from "../scripts/privacy.ts";
+import { inspectSignature } from "../scripts/signature.ts";
 import { zipOf } from "./zip-fixture.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -17,6 +20,35 @@ const ACCES_LETTERHEAD = join(ROOT, "templates", "ACCES letterhead.dotx");
 const FOUNDATION_LETTERHEAD = join(ROOT, "templates", "ACCES Foundation letterhead.dotx");
 const LETTERHEADS = [ACCES_LETTERHEAD, FOUNDATION_LETTERHEAD];
 const REFERENCE = join(ROOT, "guide", "reference.docx");
+
+const SIGNATURES: readonly {
+  file: string;
+  logo: string;
+  width: string;
+  name: string;
+  charityLine: string;
+  avoid: string[];
+}[] = [
+  {
+    file: join(ROOT, "templates", "ACCES email signature.html"),
+    logo: "png/acces-logo-horizontal-512.png",
+    width: "180",
+    name: "African Canadian Continuing Education Society",
+    charityLine: `Charitable registration number ${CHARITY.society}`,
+    avoid: [CHARITY.foundation, "Foundation"],
+  },
+  {
+    file: join(ROOT, "templates", "ACCES Foundation email signature.html"),
+    logo: "png/acces-logo-foundation-horizontal-512.png",
+    width: "200",
+    name: "ACCES Foundation",
+    charityLine: `ACCES Foundation · Charitable registration number ${CHARITY.foundation}`,
+    avoid: [CHARITY.society, "African Canadian"],
+  },
+];
+const EMAIL_FONTS = ["Segoe UI", "Arial", "Helvetica", "sans-serif"];
+const EMAIL_COLOURS = ["#414042", "#5e4f49", "#b4441e", "#ffffff"];
+const readSignature = (file: string) => readFile(file, "utf8");
 
 const OFFICE_FONTS = [
   "Segoe UI",
@@ -398,4 +430,139 @@ test("a font-table entry other than Segoe UI or Aptos is a font the file names",
     named.filter((font) => !OFFICE_FONTS.includes(font)),
     ["Courier New"],
   );
+});
+
+test("each signature is a plain, self-contained file with email-safe styling", async () => {
+  for (const { file } of SIGNATURES) {
+    const html = await readSignature(file);
+    assert.ok(!html.startsWith("\uFEFF"), `${file}: starts with a byte order mark`);
+    assert.ok(!html.includes("\r"), `${file}: has CRLF line endings`);
+    assert.doesNotMatch(html, /\sclass\s*=|<style|<link|@font-face|@import|url\(/i, file);
+    assert.doesNotMatch(html, /\b(?:rgb|hsl)a?\(/i, file);
+    const sizes = [...html.matchAll(/font-size\s*:\s*([^;"']+)/gi)].map(([, size]) => size ?? "");
+    assert.ok(sizes.length > 0, file);
+    for (const size of sizes) {
+      assert.ok(Number.parseFloat(size) >= 9 && size.endsWith("pt"), `${file}: ${size}`);
+    }
+    const colours = html.matchAll(/(?:^|[\s;"'])(?:background-)?color\s*:\s*([^;"']+)/gi);
+    for (const [, colour] of colours) {
+      assert.match(colour ?? "", /^#[0-9a-f]{6}$/i, file);
+    }
+  }
+});
+
+test("each signature uses only email-safe fonts and brand colours", async () => {
+  for (const { file } of SIGNATURES) {
+    const { fonts, colours } = inspectSignature(await readSignature(file));
+    assert.ok(fonts.length > 0 && colours.length > 0, file);
+    assert.deepEqual(
+      fonts.filter((font) => !EMAIL_FONTS.includes(font)),
+      [],
+      file,
+    );
+    assert.deepEqual(
+      colours.filter((colour) => !EMAIL_COLOURS.includes(colour)),
+      [],
+      file,
+    );
+  }
+});
+
+test("each signature's logo is the pack's PNG, embedded, at its width", async () => {
+  const pack = await packFileHashes();
+  for (const { file, logo, width } of SIGNATURES) {
+    const html = await readSignature(file);
+    const { images } = inspectSignature(html);
+    assert.equal(images.length, 1, file);
+    assert.equal(html.match(/<img\b/gi)?.length, 1, `${file}: a picture that isn't embedded`);
+    assert.ok(html.includes('src="data:image/png;base64,'), file);
+    assert.equal(pack.get(images[0]?.sha256 ?? ""), logo, file);
+    assert.equal(images[0]?.width, width, file);
+    assert.match(html, /<img\b[^>]*\salt="[^"]+"/i, `${file}: the logo has no alt text`);
+
+    // Shown no smaller than the pack's smallest width, with a height that keeps its proportions.
+    const lockup = logo.match(/^png\/(.+)-512\.png$/)?.[1];
+    const smallest = LOCKUPS.find((entry) => entry.file === lockup)?.smallest ?? "";
+    assert.ok(Number(width) >= Number.parseInt(smallest, 10), `${file}: logo under ${smallest}`);
+    const png = await readFile(join(ROOT, LOGO_PACK, logo));
+    const height = Number(html.match(/<img\b[^>]*\sheight="(\d+)"/i)?.[1]);
+    const expected = (Number(width) * png.readUInt32BE(20)) / png.readUInt32BE(16);
+    assert.ok(Math.abs(height - expected) <= 1, `${file}: logo stretched`);
+  }
+});
+
+test("each signature links only to ACCES", async () => {
+  const allowed = [`https://${CONTACT.web}`, `mailto:${CONTACT.email}`, "tel:+16046884880"];
+  for (const { file } of SIGNATURES) {
+    const { links, scripts } = inspectSignature(await readSignature(file));
+    assert.ok(links.length > 0, file);
+    assert.deepEqual(
+      links.filter((link) => !allowed.includes(link)),
+      [],
+      file,
+    );
+    assert.equal(scripts, false, file);
+  }
+});
+
+test("each signature has its prompts, details and charity number, and nothing private", async () => {
+  for (const { file, name, charityLine, avoid } of SIGNATURES) {
+    const html = await readSignature(file);
+    const lines = inspectSignature(html).text.split("\n");
+    const prompts = ["Your name", "Your role", name];
+    for (const text of [...prompts, ...Object.values(CONTACT)]) {
+      assert.ok(
+        lines.some((line) => line.includes(text)),
+        `${file}: ${text}`,
+      );
+    }
+    assert.ok(lines.includes(charityLine), `${file}: ${charityLine}`);
+    for (const text of avoid) {
+      assert.ok(!html.includes(text), `${file}: ${text}`);
+    }
+    assert.deepEqual(privacyProblems(html), [], file);
+  }
+});
+
+test("each signature opens with numbered steps for both Outlooks, then the signature", async () => {
+  for (const { file, logo, width } of SIGNATURES) {
+    const html = await readSignature(file);
+    const { text } = inspectSignature(html);
+    for (const steps of ["Settings → Account → Signatures", "File → Options → Mail → Signatures"]) {
+      assert.ok(text.includes(steps), `${file}: ${steps}`);
+    }
+    for (const word of [
+      "Edge or Chrome",
+      "Logos library",
+      logo.slice(logo.indexOf("/") + 1),
+      `${width} pixels`,
+    ]) {
+      assert.ok(text.includes(word), `${file}: ${word}`);
+    }
+    const lists = [...html.matchAll(/<ol\b/gi)].length;
+    assert.ok(lists >= 3, `${file}: ${lists} numbered lists`);
+    assert.ok(html.search(/<ol\b/i) < html.search(/<img\b/i), file);
+  }
+});
+
+test("the signature reader finds fonts, colours, embedded pictures, links, text and scripts", () => {
+  const picture = Buffer.from("not really a picture");
+  const html = [
+    `<p style="font-family: 'Segoe UI', &quot;Arial&quot;,sans-serif; color:#ABCDEF">`,
+    `Hello&nbsp;&amp;  <b>bye</b></p><p>Two<br>lines</p>`,
+    `<img src="data:image/png;base64,${picture.toString("base64")}" alt="x" width="90">`,
+    `<img src="https://example.org/logo.png" width="10">`,
+    `<a href='mailto:info@acceskenya.org?a=1&amp;b=2'>mail</a><!-- hidden -->`,
+    `<script>alert(1)</script>`,
+  ].join("\n");
+  assert.deepEqual(inspectSignature(html), {
+    fonts: ["Segoe UI", "Arial", "sans-serif"],
+    colours: ["#abcdef"],
+    images: [{ sha256: createHash("sha256").update(picture).digest("hex"), width: "90" }],
+    links: ["mailto:info@acceskenya.org?a=1&b=2"],
+    text: "Hello & bye\nTwo\nlines\nmail",
+    scripts: true,
+  });
+  assert.equal(inspectSignature(`<a href="#" onclick="go()">x</a>`).scripts, true);
+  assert.equal(inspectSignature(`<a href="#">on = off</a>`).scripts, false);
 });
