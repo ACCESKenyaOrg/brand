@@ -385,3 +385,17 @@ test("a person in an Office file's properties is read, even with xml:space", asy
     ["Jane Doe", "Jane Doe", "Jane Doe", "Jane Doe"],
   );
 });
+
+test("a font-table entry other than Segoe UI or Aptos is a font the file names", async () => {
+  const facts = await readOffice(ACCES_LETTERHEAD);
+  const other = '<w:font w:name="Courier New"><w:family w:val="modern"/></w:font>';
+  const changed = facts.parts.map(({ name, text }): [string, string] => [
+    name,
+    name === "word/fontTable.xml" ? text.replace("</w:fonts>", `${other}</w:fonts>`) : text,
+  ]);
+  const named = inspectOffice(office(...changed)).fontsNamed;
+  assert.deepEqual(
+    named.filter((font) => !OFFICE_FONTS.includes(font)),
+    ["Courier New"],
+  );
+});

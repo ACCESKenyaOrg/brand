@@ -19,7 +19,10 @@ export interface OfficeFacts {
     minorLatin: string;
     otherScripts: string[];
   };
-  /** Every distinct font named by `typeface=` or `w:rFonts` in the parts, outside the theme. */
+  /**
+   * Every distinct font named outside the theme: by `typeface=`, by `w:rFonts`, or by a `w:font`
+   * entry in Word's font table.
+   */
   fontsNamed: string[];
   /** A `ppt/fonts/` or `word/fonts/` part, `<p:embeddedFontLst>` or `<w:embedTrueTypeFonts>`. */
   embedsFonts: boolean;
@@ -218,7 +221,8 @@ function fontsIn(xml: string): string[] {
   const runFonts = tags(xml, "w:rFonts").flatMap((attributes) =>
     RUN_FONT_ATTRIBUTES.map((name) => attributes.get(name) ?? ""),
   );
-  return [...typefaces, ...runFonts].filter((font) => font !== "");
+  const fontTable = tags(xml, "w:font").map((attributes) => attributes.get("w:name") ?? "");
+  return [...typefaces, ...runFonts, ...fontTable].filter((font) => font !== "");
 }
 
 export function inspectOffice(bytes: Uint8Array): OfficeFacts {
