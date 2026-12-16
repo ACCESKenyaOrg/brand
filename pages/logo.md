@@ -30,7 +30,9 @@ smaller than that.
 | 10 ACCES Foundation to the right | ACCES Foundation (legacy gifts) | acces-logo-foundation-horizontal | 170 px / 45 mm |
 
 The files column gives the start of each file's name. Each lockup comes as SVG, PDF and PNG: for
-example, acces-logo-stacked.svg, acces-logo-stacked.pdf and acces-logo-stacked-1024.png.
+example, acces-logo-stacked.svg, acces-logo-stacked.pdf and acces-logo-stacked-1024.png. Each PNG
+also comes on a white background, with -on-white at the end of its name: for example,
+acces-logo-stacked-1024-on-white.png.
 
 ## When the space is too small
 
@@ -111,6 +113,10 @@ only, never recoloured.
   1024 px file suits most documents and pages. SVG stays sharp at any size in Microsoft 365. The
   PNGs are tagged 300 dpi, so in Word or PowerPoint the 1024 px file arrives about 87 mm (3.4 in)
   wide.
+- **PNG, transparent or on white:** every PNG comes both ways, in the same sizes. The transparent
+  one has no background, so it takes the white or Peach 50 ground behind it, and it stays the
+  first choice for documents. The on-white one has a plain white background: use it in apps that
+  show transparency as black, and wherever a solid ground is needed.
 - **Print:** PDF. These are vector files in RGB. If a printer needs CMYK or EPS, ask us at
   <info@acceskenya.org>.
 - **Web:** SVG.
@@ -127,12 +133,17 @@ only, never recoloured.
   2048 and 4096. For example, acces-logo-horizontal-1024.png is 1024 px wide. The tagline lockup
   starts at 512, because 256 is below its smallest width. The two leaf-only marks also come as
   squares, from 64 to 512 px.
+- **png-on-white:** the same PNGs on a plain white background. Each name is its transparent twin's,
+  with -on-white at the end: acces-logo-horizontal-1024-on-white.png. The squares and favicons
+  have no on-white version.
 - **social:** two profile squares, one on white and one on Peach 50.
 - **contact-sheet.png:** every lockup, the clear space and the rules on one sheet.
 
 ## Every logo
 
-Here are all ten lockups, each from the pack's own file. The pack also has
+Here are all ten lockups, each from the pack's own file. Under each picture are two links to its
+PNG: one transparent, and one on a plain white background (lockup 6 uses its 2048 px files, and the
+rest their 1024 px files). The pack also has
 [contact-sheet.png](../assets/logos/acces-logo-pack/contact-sheet.png), which shows them all on one
 sheet, with the clear space and the rules.
 
@@ -140,38 +151,68 @@ sheet, with the clear space and the rules.
 
 ![Lockup 1, ACCES underneath: the acacia tree in front of the maple leaf, with the word ACCES below](../assets/logos/acces-logo-pack/png/acces-logo-stacked-1024.png)
 
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-stacked-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-stacked-1024-on-white.png)
+
 ### 2 ACCES to the right
 
 ![Lockup 2, ACCES to the right: the acacia tree in front of the maple leaf, with the word ACCES to the right](../assets/logos/acces-logo-pack/png/acces-logo-horizontal-1024.png)
+
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-horizontal-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-horizontal-1024-on-white.png)
 
 ### 3 Full name underneath
 
 ![Lockup 3, Full name underneath: the tree and leaf, with African Canadian Continuing Education Society below](../assets/logos/acces-logo-pack/png/acces-logo-name-stacked-1024.png)
 
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-name-stacked-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-name-stacked-1024-on-white.png)
+
 ### 4 Full name to the right
 
 ![Lockup 4, Full name to the right: the tree and leaf, with African Canadian Continuing Education Society to the right](../assets/logos/acces-logo-pack/png/acces-logo-name-horizontal-1024.png)
+
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-name-horizontal-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-name-horizontal-1024-on-white.png)
 
 ### 5 ACCES est. 1993
 
 ![Lockup 5, ACCES est. 1993: the tree and leaf, with the word ACCES and est. 1993 below](../assets/logos/acces-logo-pack/png/acces-logo-est1993-stacked-1024.png)
 
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-est1993-stacked-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-est1993-stacked-1024-on-white.png)
+
 ### 6 ACCES and tagline
 
 ![Lockup 6, ACCES and tagline: the tree and leaf, with the word ACCES to the right and the tagline beneath it](../assets/logos/acces-logo-pack/png/acces-logo-tagline-horizontal-2048.png)
+
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-tagline-horizontal-2048.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-tagline-horizontal-2048-on-white.png)
 
 ### 7 Faded leaf, no words
 
 ![Lockup 7, Faded leaf, no words: the acacia tree in front of the faded orange maple leaf, with no words](../assets/logos/acces-logo-pack/png/acces-logo-mark-1024.png)
 
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-mark-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-mark-1024-on-white.png)
+
 ### 8 Flat leaf, no words
 
 ![Lockup 8, Flat leaf, no words: the acacia tree in front of a solid orange maple leaf, with no words](../assets/logos/acces-logo-pack/png/acces-logo-mark-flat-1024.png)
+
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-mark-flat-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-mark-flat-1024-on-white.png)
 
 ### 9 ACCES Foundation underneath
 
 ![Lockup 9, ACCES Foundation underneath: the tree and leaf, with ACCES and FOUNDATION below](../assets/logos/acces-logo-pack/png/acces-logo-foundation-stacked-1024.png)
 
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-foundation-stacked-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-foundation-stacked-1024-on-white.png)
+
 ### 10 ACCES Foundation to the right
 
 ![Lockup 10, ACCES Foundation to the right: the tree and leaf, with ACCES and FOUNDATION to the right](../assets/logos/acces-logo-pack/png/acces-logo-foundation-horizontal-1024.png)
+
+- [PNG, transparent](../assets/logos/acces-logo-pack/png/acces-logo-foundation-horizontal-1024.png)
+- [PNG, on white](../assets/logos/acces-logo-pack/png-on-white/acces-logo-foundation-horizontal-1024-on-white.png)

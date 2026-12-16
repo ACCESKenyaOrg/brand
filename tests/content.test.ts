@@ -151,6 +151,17 @@ test("the logo page shows each lockup from the pack's own PNG, alone, at or abov
   }
 });
 
+test("the logo page links each lockup's transparent and on-white PNG", async () => {
+  const logo = (await readPages(PAGES)).find((page) => page.slug === "logo")?.markdown ?? "";
+  const pack = "../assets/logos/acces-logo-pack";
+  for (const lockup of LOCKUPS) {
+    const size = lockup.file === "acces-logo-tagline-horizontal" ? 2048 : 1024;
+    const transparent = `[PNG, transparent](${pack}/png/${lockup.file}-${size}.png)`;
+    const onWhite = `[PNG, on white](${pack}/png-on-white/${lockup.file}-${size}-on-white.png)`;
+    assert.ok(logo.includes(`- ${transparent}\n- ${onWhite}`), `${lockup.name}'s two links`);
+  }
+});
+
 test("the contact sheet is a link to its file, not a picture", async () => {
   const logo = (await readPages(PAGES)).find((page) => page.slug === "logo")?.markdown ?? "";
   assert.ok(logo.includes("](../assets/logos/acces-logo-pack/contact-sheet.png)"));

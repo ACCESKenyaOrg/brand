@@ -30,6 +30,7 @@ Keep empty space on every side of at least **one fifth of the leaf’s width**. 
 ## Which format where
 
 - **Microsoft Office and SharePoint:** PNG (use one at least as wide as you show it; 1024 suits most documents and pages), or SVG, which stays sharp at any size in Microsoft 365. The PNGs are tagged 300 dpi, so in Word or PowerPoint the 1024 file arrives about 87 mm (3.4 in) wide.
+- **PNG on white:** use a file from `png-on-white/` in apps that show a transparent PNG with a black background, and wherever a solid ground is needed. It is the same logo on plain white, with no transparency. For documents and for Peach 50 grounds, the transparent PNG in `png/` stays the first choice.
 - **Print:** PDF. These are vector files in RGB, using the colour values below; printers who need CMYK or EPS should ask ACCES.
 - **Web:** SVG.
 - **Social profile pictures:** `social/` (1080 × 1080 px, on white or Peach 50).
@@ -40,6 +41,7 @@ Keep empty space on every side of at least **one fifth of the leaf’s width**. 
 - `svg/`: all 10 lockups, plus the favicon drawing. The words are outlines, so no fonts are needed.
 - `pdf/`: all 10 lockups, vector, one page each at natural size.
 - `png/`: transparent PNGs named `acces-logo-{lockup}-{size}.png`, where size is the long side in pixels: 256, 512, 1024, 2048 and 4096. The tagline lockup starts at 512, because 256 is below its smallest width. The two marks also come as squares (`-square-64` to `-square-512`).
+- `png-on-white/`: the same lockup PNGs on a solid white background (Paper, #ffffff) instead of transparent, named `acces-logo-{lockup}-{size}-on-white.png`. Each has the same size and 300 dpi tag as its transparent twin, so `acces-logo-horizontal-1024-on-white.png` goes with `acces-logo-horizontal-1024.png`. The squares and favicons have no on-white version.
 - `social/`: two profile squares.
 - `contact-sheet.html` and `contact-sheet.png`: every lockup at a glance.
 

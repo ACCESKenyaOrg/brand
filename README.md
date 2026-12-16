@@ -37,7 +37,7 @@ be merged until they pass.
 | Folder | What's in it |
 | --- | --- |
 | `pages/` | The guide's eight pages, one Markdown file each. SharePoint shows them, and the PDF and the Word copy are made from them. |
-| `assets/logos/` | The logo pack: its folders, in `acces-logo-pack/`, and the same files as one ZIP, byte for byte as the designer made them. |
+| `assets/logos/` | The logo pack: its folders, in `acces-logo-pack/`, and the same files as one ZIP, byte for byte as the designer made them, plus `png-on-white/`, each lockup PNG on a plain white background. |
 | `assets/microsoft-365/` | Microsoft 365's two top-bar logos. Never move them (section 9). |
 | `templates/` | The finished templates: the PowerPoint template, the two letterheads and the two email signatures, named as SharePoint shows them. |
 | `guide/` | How the PDF and the Word copy look: the PDF's stylesheet (`print.css`), the preview's (`preview.css`), the Word copy's styles (`reference.docx`), and the PDF's two fonts with their licences (`fonts/`). |
@@ -176,9 +176,11 @@ and the problem (section 6).
   the pack's own. If a check fails, ask a developer. The email signatures are web pages: ask a
   developer to change them.
 
-- **The logo pack is the designer's.** Never edit a logo. A new pack replaces
-  `assets/logos/acces-logo-pack/` and `assets/logos/acces-logo-pack.zip` together: the checks
-  compare the two.
+- **The logo pack is the designer's.** Never edit a logo. The `png-on-white/` PNGs are the one
+  addition: each is its transparent twin in `png/` on a plain white background, made without
+  changing a colour. A new pack replaces `assets/logos/acces-logo-pack/` and
+  `assets/logos/acces-logo-pack.zip` together, with a `png-on-white/` file for every lockup PNG:
+  the checks compare the two, and look for each twin.
 
 ## 4. Publishing: what a publish does
 
@@ -198,7 +200,7 @@ and whenever you select **Run workflow**. It has three jobs.
 
       | Library | Files |
       | --- | --- |
-      | Logos | `acces-logo-pack.zip`, and the pack's folders, in `acces-logo-pack/`: `svg/`, `pdf/`, `png/` and `social/`, with the pack's README and contact sheet |
+      | Logos | `acces-logo-pack.zip`, and the pack's folders, in `acces-logo-pack/`: `svg/`, `pdf/`, `png/` (transparent), `png-on-white/` (the same PNGs on white) and `social/`, with the pack's README and contact sheet |
       | Templates | `ACCES presentation.potx`, `ACCES letterhead.dotx` and `ACCES Foundation letterhead.dotx`, and in `Email signatures/`, `ACCES email signature.html` and `ACCES Foundation email signature.html` |
       | Guide | `ACCES brand guide.pdf` and `ACCES brand guide.docx` |
 
@@ -539,7 +541,7 @@ stranger's pull request wait for you before it runs at all.
    - Templates: https://acceskenya.sharepoint.com/sites/BrandGuide/Templates (made by the publisher)
    - Guide: https://acceskenya.sharepoint.com/sites/BrandGuide/Guide (made by the publisher)
 
-   Files uploaded: 95
+   Files uploaded: 144
 
    SharePoint pages: published (8)
    ```

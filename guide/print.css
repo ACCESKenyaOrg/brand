@@ -176,6 +176,15 @@ img[src*="/acces-logo-pack/png/"] {
   margin: 0.45in 0;
 }
 
+/* A lockup's links stay with its picture, and on one page. */
+p:has(> img[src*="/acces-logo-pack/png/"]) {
+  break-after: avoid;
+}
+
+p:has(> img[src*="/acces-logo-pack/png/"]) + ul {
+  break-inside: avoid;
+}
+
 /* The pages: each starts on a new sheet, under a short orange bar. */
 .page {
   break-before: page;

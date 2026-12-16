@@ -11,7 +11,7 @@ Everything in this guide, ready to download.
 | --- | --- |
 | [ACCES brand guide (PDF)](kit:ACCES-brand-guide.pdf) | This guide, to read, print or share |
 | [ACCES brand guide (Word)](kit:ACCES-brand-guide.docx) | This guide as a Word file |
-| [ACCES logo pack (ZIP)](kit:acces-logo-pack.zip) | Every logo as SVG, PDF and PNG, with its own short guide |
+| [ACCES logo pack (ZIP)](kit:acces-logo-pack.zip) | Every logo as SVG, PDF and PNG (transparent and on white), with its own short guide |
 | [ACCES presentation (PowerPoint template)](kit:ACCES-presentation.potx) | Slides for ACCES and the ACCES Foundation |
 | [ACCES letterhead (Word template)](kit:ACCES-letterhead.dotx) | Letters from ACCES |
 | [ACCES Foundation letterhead (Word template)](kit:ACCES-Foundation-letterhead.dotx) | Letters from the ACCES Foundation |
