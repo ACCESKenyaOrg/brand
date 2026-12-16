@@ -150,14 +150,24 @@ test("an image web part names its file by SharePoint's IDs and its size", () => 
   });
 });
 
-test("an update body leaves out the page's name", () => {
+test("an update body holds only the fields Graph lets an update change", () => {
   const model = pageModel(SOURCE, HTML);
   const update = sitePageBody(model, resolved, "update");
-  assert.equal(Object.hasOwn(update, "name"), false);
-  const { name, ...rest } = sitePageBody(model, resolved, "create");
-  assert.equal(name, "brand-colour.aspx");
-  assert.deepEqual(Object.keys(update), Object.keys(rest));
+  assert.deepEqual(Object.keys(update).sort(), [
+    "@odata.type",
+    "canvasLayout",
+    "description",
+    "showComments",
+    "showRecommendedPages",
+    "title",
+    "titleArea",
+  ]);
+  const create = sitePageBody(model, resolved, "create");
+  assert.equal(create.name, "brand-colour.aspx");
+  assert.equal(create.pageLayout, "article");
   assert.equal(update["@odata.type"], "#microsoft.graph.sitePage");
   assert.equal(update.title, "Colour");
+  assert.equal(update.description, PAGE_MARKER);
+  assert.deepEqual(update.titleArea, create.titleArea);
   assert.equal(webParts(update).length, 3);
 });

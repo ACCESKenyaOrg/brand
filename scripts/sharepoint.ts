@@ -98,9 +98,10 @@ function webPart(block: ResolvedBlock): Record<string, unknown> {
 }
 
 /**
- * The body of Graph's "create a page" (`create`) or "update a page" (`update`): the page's name is
- * only for a new page. The blocks are the model's, with every reference resolved and every picture
- * found in its library.
+ * The body of Graph's "create a page" (`create`) or "update a page" (`update`). The page's name and
+ * layout are only for a new page: Graph's update lists neither, and a refused update would fail
+ * every publish after the first. The blocks are the model's, with every reference resolved and
+ * every picture found in its library.
  */
 export function sitePageBody(
   model: PageModel,
@@ -109,10 +110,9 @@ export function sitePageBody(
 ): Record<string, unknown> {
   return {
     "@odata.type": "#microsoft.graph.sitePage",
-    ...(mode === "create" ? { name: model.name } : {}),
+    ...(mode === "create" ? { name: model.name, pageLayout: "article" } : {}),
     title: model.title,
     description: PAGE_MARKER,
-    pageLayout: "article",
     showComments: false,
     showRecommendedPages: false,
     titleArea: {
