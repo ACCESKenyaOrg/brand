@@ -657,9 +657,16 @@ look**.
 
 A SharePoint administrator does this step, after B5.
 
-1. In the Brand Center (B7, step 1), if it offers to add organization asset libraries, use it for
-   both: `Templates` as Office templates, and `Logos` as images. Then go to step 4. If it doesn't
-   offer it, do steps 2 and 3.
+1. Open the Brand Center (B7, step 1), and look for a way to add organization asset libraries. If
+   there isn't one, skip this step and do steps 2–5, in PowerShell. If there is:
+   1. Add the `Templates` library as Office templates, with its address from B5's summary.
+   2. Add the `Logos` library as images, with its address from B5's summary.
+   3. If it asks about a CDN (content delivery network), keep the private one. **Never choose a
+      public one**: anyone on the internet can read a public CDN's files.
+   4. Expected: the Brand Center lists both as organization asset libraries, `Templates` for Office
+      templates and `Logos` for images. If it refuses one, or lists only one, stop and tell the
+      agent: don't add them again in PowerShell.
+   5. Skip steps 2–5, which do the same in PowerShell, and go on at step 6.
 
 2. Open Windows PowerShell 5.1: in the Start menu, type `Windows PowerShell` and open it (not
    PowerShell 7).
