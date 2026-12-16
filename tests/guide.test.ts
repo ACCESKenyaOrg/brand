@@ -115,7 +115,7 @@ test("the fonts are inlined as WOFF2 data", () => {
 
 test("the Word copy has the pages without the cover or the fonts", () => {
   const html = wordHtml(PAGES);
-  assert.doesNotMatch(html, /cover|contents|@font-face|<style|<script/);
+  assert.doesNotMatch(html, /cover|@font-face|<style|<script/);
   const order = positions(
     html,
     SLUGS.map((slug) => `<h1 id="page-${slug}">`),
@@ -127,6 +127,28 @@ test("the Word copy has the pages without the cover or the fonts", () => {
   );
   assert.ok(html.includes('<h1 id="page-home">ACCES brand guide</h1>'));
   assert.ok(html.includes("<p>The logo page.</p>"));
+});
+
+test("the Word copy opens with a written contents list, each title linked to its page", () => {
+  const html = wordHtml([
+    ...PAGES,
+    { slug: "x", title: "Type & <Colour>", order: 9, html: "<p>Text</p>" },
+  ]);
+  const entries = [
+    ...PAGES.map((page) => `<li><a href="#page-${page.slug}">${page.title}</a></li>`),
+    '<li><a href="#page-x">Type &amp; &lt;Colour&gt;</a></li>',
+  ];
+  const order = positions(html, [
+    '<div data-custom-style="TOC Heading">',
+    ...entries,
+    '<h1 id="page-home">',
+  ]);
+  assert.ok(order.every((index) => index >= 0));
+  assert.deepEqual(
+    order,
+    [...order].sort((a, b) => a - b),
+  );
+  assert.ok(html.includes('<div data-custom-style="TOC Heading"><p>Contents</p></div>'));
 });
 
 test("a picture alone in its paragraph is a figure in the Word copy, and a picture in a line of text isn't", () => {
@@ -225,7 +247,7 @@ test("Chrome prints with scripts off and no header or footer, into its own profi
   );
 });
 
-test("pandoc makes the page HTML and the Word copy with the guide's styles and contents", () => {
+test("pandoc makes the page HTML and the Word copy with the guide's styles", () => {
   assert.deepEqual(pandocPageArgs("pages/colour.md", "colour"), [
     "--from=gfm-raw_html-autolink_bare_uris",
     "--to=html5",
@@ -238,8 +260,6 @@ test("pandoc makes the page HTML and the Word copy with the guide's styles and c
   assert.deepEqual(pandocDocxArgs("guide/word.html", "guide/out.docx", "guide"), [
     "--from=html",
     "--to=docx",
-    "--toc",
-    "--toc-depth=2",
     "--reference-doc=guide/reference.docx",
     "--resource-path=guide",
     "--metadata=title:ACCES brand guide",

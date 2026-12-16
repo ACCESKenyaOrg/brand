@@ -864,7 +864,8 @@ them in this repository:
   It writes `dist/guide/` (the PDF and the Word copy), `dist/kit/` (the eight kit files),
   `dist/preview/` (open `index.html`) and `dist/sharepoint/pages.json` (the page models). It checks
   the PDF: at least 9 pages, US Letter, and both Bricolage Grotesque and Figtree in use, since
-  Chrome falls back to another font without a word.
+  Chrome falls back to another font without a word. Its first line is pandoc's version, since the
+  pandoc in GitHub's runs (Ubuntu's) may not be yours.
 
 - **Publish:** `node scripts/publish.ts` runs only in the **Publish to SharePoint** job, which alone
   can ask GitHub for its sign-in token for Microsoft. Don't run it on your computer.

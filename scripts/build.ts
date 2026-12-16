@@ -170,6 +170,12 @@ export async function runBuild(_env: Environment, deps: BuildDeps): Promise<void
   const wordPath = join(guide, "word.html");
   const docxPath = join(guide, DOCX_NAME);
 
+  // A run's log then shows which pandoc made the outputs: CI's isn't the one used for the previews.
+  const { stdout: version } = await step("Reading pandoc's version", () =>
+    tool("pandoc", ["--version"]),
+  );
+  log(version.split("\n")[0]?.trim() ?? "");
+
   const { pages, models, updated } = await convertPages(tool, out);
   log(`Converted ${plural(pages.length, "page")} with pandoc`);
   log(`Cover date: ${updated}`);

@@ -114,11 +114,16 @@ ${pages}
 }
 
 /**
- * The same pages as the PDF, without the cover or the fonts: pandoc adds the contents. A picture
- * alone in its paragraph is made a figure, so pandoc gives it the Word style Figure, which keeps a
- * logo's clear space (`guide/reference.docx`).
+ * The same pages as the PDF, without the cover or the fonts, after a contents list: each page's
+ * title, linked to its heading. The list is written out, because a Word contents field stays empty
+ * until Word updates its fields, which it never does in Protected View or Word for the web. A
+ * picture alone in its paragraph is made a figure, so pandoc gives it the Word style Figure, which
+ * keeps a logo's clear space (`guide/reference.docx`).
  */
 export function wordHtml(pages: RenderedPage[]): string {
+  const contents = pages
+    .map((page) => `<li><a href="#page-${page.slug}">${escapeHtml(page.title)}</a></li>`)
+    .join("\n");
   const body = pages
     .map((page) =>
       pageHtml({ ...page, html: page.html.replace(PICTURE_PARAGRAPH, "<figure>$1</figure>") }),
@@ -131,6 +136,10 @@ export function wordHtml(pages: RenderedPage[]): string {
 <title>${TITLE}</title>
 </head>
 <body>
+<div data-custom-style="TOC Heading"><p>Contents</p></div>
+<ol>
+${contents}
+</ol>
 ${body}
 </body>
 </html>
@@ -269,10 +278,12 @@ export function formatUpdated(isoDate: string): string {
 }
 
 /**
- * Without `raw_html` a page can't carry HTML to the guide; without `autolink_bare_uris`, pandoc
- * leaves `www.…` and an email address inside a link's own text alone, instead of nesting a second
- * link, which SharePoint's HTML check refuses. `--eol=lf` keeps the output the same on Windows and
- * Linux.
+ * `-raw_html` doesn't stop raw HTML: pandoc's gfm reader passes it through anyway. What stops it is
+ * rumdl's MD033, which refuses inline HTML in the pages; `sharePointHtml`, which fails the build on
+ * any tag a text web part doesn't keep; and the print HTML's `NO_SCRIPTS`, which blocks scripts.
+ * Without `autolink_bare_uris`, pandoc leaves `www.…` and an email address inside a link's own text
+ * alone, instead of nesting a second link, which SharePoint's HTML check refuses. `--eol=lf` keeps
+ * the output the same on Windows and Linux.
  */
 export function pandocPageArgs(file: string, slug: string): string[] {
   return [
@@ -288,7 +299,8 @@ export function pandocPageArgs(file: string, slug: string): string[] {
 
 /**
  * Chrome prints from its own profile, with no header or footer. Scripts are off in the print HTML
- * itself (`NO_SCRIPTS`): Edge prints nothing at all when told `--blink-settings=scriptEnabled=false`.
+ * itself (`NO_SCRIPTS`), so a script in a page that got past the other checks doesn't run: Edge
+ * prints nothing at all when told `--blink-settings=scriptEnabled=false`.
  */
 export function chromeArgs(htmlPath: string, pdfPath: string, profile: string): string[] {
   return [
@@ -308,8 +320,6 @@ export function pandocDocxArgs(htmlPath: string, docxPath: string, resourcePath:
   return [
     "--from=html",
     "--to=docx",
-    "--toc",
-    "--toc-depth=2",
     "--reference-doc=guide/reference.docx",
     `--resource-path=${resourcePath}`,
     `--metadata=title:${TITLE}`,

@@ -66,6 +66,9 @@ function fakeTools(options: { pdf?: PdfOptions; failOn?: string } = {}) {
     if (name === "git") {
       return { stdout: "2026-12-15\n" };
     }
+    if (name === "pandoc" && args[0] === "--version") {
+      return { stdout: "pandoc 3.1.3\nFeatures: +server +lua\nScripting engine: Lua 5.4\n" };
+    }
     if (name === "chrome") {
       await writeFile(argValue(args, "--print-to-pdf="), fakePdf(options.pdf ?? {}));
       return { stdout: "" };
@@ -179,6 +182,13 @@ test("the build converts each page, prints the PDF, makes the Word copy and stag
     lines.join("\n"),
   );
   assert.ok(lines.includes("Kit: 8 files"), lines.join("\n"));
+});
+
+test("the build says first which pandoc it runs", async () => {
+  const { lines, calls } = await build();
+  assert.equal(lines[0], "pandoc 3.1.3");
+  assert.deepEqual(calls[0], { tool: "pandoc", args: ["--version"], cwd: undefined });
+  assert.equal(calls.filter((call) => call.args.includes("--version")).length, 1);
 });
 
 test("the build writes the preview and the page models", async () => {
