@@ -4,7 +4,7 @@
 import { isAbsolute, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { SWATCHES } from "./brand.ts";
-import { LIBRARIES, releaseUrl, repoUrl } from "./kit.ts";
+import { outsideAddress, releaseUrl, repoUrl } from "./kit.ts";
 import type { BrandRef } from "./pages.ts";
 import { pngHeader } from "./png.ts";
 import { REPOSITORY } from "./tools.ts";
@@ -253,8 +253,9 @@ export function fitPictures(
 
 /**
  * Where each reference goes in the PDF and the Word copy: a page to its title in the same file, the
- * kit to the latest release, a library to where people outside ACCES find it, and a file of the
- * repository to GitHub, or for a picture to its path from `<out>/guide/`.
+ * kit to the latest release, a library to where people outside ACCES find it (or, if it's only on
+ * the Brand Guide site, to the library there), and a file of the repository to GitHub, or for a
+ * picture to its path from `<out>/guide/`.
  */
 export function pdfReferences(out: string): (ref: BrandRef, attribute: "href" | "src") => string {
   return (ref, attribute) => {
@@ -263,13 +264,8 @@ export function pdfReferences(out: string): (ref: BrandRef, attribute: "href" | 
         return `#page-${ref.slug}`;
       case "kit":
         return releaseUrl(ref.release);
-      case "library": {
-        const library = LIBRARIES.find((entry) => entry.name === ref.name);
-        if (library === undefined) {
-          throw new Error(`${ref.name} isn't one of the libraries`);
-        }
-        return library.outside;
-      }
+      case "library":
+        return outsideAddress(ref.name);
       case "repo": {
         if (attribute === "href") {
           return repoUrl(ref.path);

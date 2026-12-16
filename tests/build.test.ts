@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { LOGO_PACK, LOGO_ZIP, SWATCHES } from "../scripts/brand.ts";
+import { CANVA_KITS, LOGO_PACK, LOGO_ZIP, SWATCHES } from "../scripts/brand.ts";
 import { type BuildDeps, runBuild } from "../scripts/build.ts";
 import {
   chromeArgs,
@@ -23,9 +24,10 @@ after(() => rm(SCRATCH, { recursive: true, force: true }));
 const LOGO_PNG = `${LOGO_PACK}/png/acces-logo-horizontal-1024.png`;
 const STACKED_PNG = `${LOGO_PACK}/png/acces-logo-stacked-1024.png`;
 const SWATCH_PNG = `${SWATCHES}/leaf-orange.png`;
+const CANVA_KITS_ADDRESS = "https://acceskenya.sharepoint.com/sites/BrandGuide/Canva%20kits";
 const HOME_HTML = [
   `<p><img src="../${LOGO_PNG}" alt="The ACCES logo" /></p>`,
-  `<p>See <a href="downloads.md">Downloads</a>, <a href="kit:ACCES-brand-guide.pdf">the PDF</a> and the <a href="library:Guide">Guide library</a>.</p>`,
+  `<p>See <a href="downloads.md">Downloads</a>, <a href="kit:ACCES-brand-guide.pdf">the PDF</a>, the <a href="library:Guide">Guide library</a> and the <a href="library:Canva%20kits">Canva kits</a>.</p>`,
 ].join("\n");
 const LOGO_HTML = [
   `<p><img src="../${LOGO_PACK}/contact-sheet.png" alt="Contact sheet" /></p>`,
@@ -127,6 +129,7 @@ test("the build converts each page, prints the PDF, makes the Word copy and stag
   assert.ok(print.includes('href="#page-downloads"'));
   assert.ok(print.includes(`href="${releaseUrl("ACCES-brand-guide.pdf")}"`));
   assert.ok(print.includes('href="https://github.com/ACCESKenyaOrg/brand/releases/latest"'));
+  assert.ok(print.includes(`href="${CANVA_KITS_ADDRESS}"`));
   const picture = pdfReferences(out)({ kind: "repo", path: LOGO_PNG }, "src");
   assert.ok(print.includes(`src="${picture}"`));
   assert.ok(
@@ -150,6 +153,7 @@ test("the build converts each page, prints the PDF, makes the Word copy and stag
 
   const word = await readFile(join(guide, "word.html"), "utf8");
   assert.ok(word.includes('href="#page-downloads"'));
+  assert.ok(word.includes(`href="${CANVA_KITS_ADDRESS}"`));
   assert.ok(!word.includes("@font-face"));
   const sheet = pdfReferences(out)({ kind: "repo", path: `${LOGO_PACK}/contact-sheet.png` }, "src");
   const stacked = pdfReferences(out)({ kind: "repo", path: STACKED_PNG }, "src");
@@ -202,6 +206,32 @@ test("the build converts each page, prints the PDF, makes the Word copy and stag
   assert.ok(lines.includes("Kit: 8 files"), lines.join("\n"));
 });
 
+const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+
+test("the Release kit holds none of the Canva kits, by name or by bytes", async () => {
+  const { out } = await build();
+  const files = await readdir(join(REPOSITORY, ...CANVA_KITS.split("/")), {
+    recursive: true,
+    withFileTypes: true,
+  });
+  const canva = files.filter((entry) => entry.isFile());
+  assert.ok(canva.length > 0, "there are Canva kit files to look for");
+  assert.deepEqual(
+    KIT.filter((file) => file.source === CANVA_KITS || file.source.startsWith(`${CANVA_KITS}/`)),
+    [],
+  );
+
+  const staged = await readdir(join(out, "kit"));
+  const stagedHashes = new Set(
+    await Promise.all(staged.map(async (name) => sha256(await readFile(join(out, "kit", name))))),
+  );
+  for (const entry of canva) {
+    assert.ok(!staged.includes(entry.name), `${entry.name} isn't in the Release kit`);
+    const bytes = await readFile(join(entry.parentPath, entry.name));
+    assert.ok(!stagedHashes.has(sha256(bytes)), `${entry.name}'s bytes aren't in the Release kit`);
+  }
+});
+
 test("the build says first which pandoc it runs", async () => {
   const { lines, calls } = await build();
   assert.equal(lines[0], "pandoc 3.1.3");
@@ -242,6 +272,7 @@ test("the build writes the preview and the page models", async () => {
   assert.ok(home.includes('href="downloads.html"'));
   assert.ok(home.includes(`href="${releaseUrl("ACCES-brand-guide.pdf")}"`));
   assert.ok(home.includes('href="https://github.com/ACCESKenyaOrg/brand/releases/latest"'));
+  assert.ok(home.includes(`href="${CANVA_KITS_ADDRESS}"`));
   assert.ok(!home.includes("brand:"));
   const logo = await readFile(join(preview, "logo.html"), "utf8");
   assert.ok(logo.includes('<img src="images/contact-sheet.png" alt="Contact sheet">'));
@@ -258,7 +289,7 @@ test("the build writes the preview and the page models", async () => {
     { kind: "image", path: LOGO_PNG, alt: "The ACCES logo" },
     {
       kind: "text",
-      html: `<p>See <a href="brand:page:downloads">Downloads</a>, <a href="brand:kit:ACCES-brand-guide.pdf">the PDF</a> and the <a href="brand:library:Guide">Guide library</a>.</p>`,
+      html: `<p>See <a href="brand:page:downloads">Downloads</a>, <a href="brand:kit:ACCES-brand-guide.pdf">the PDF</a>, the <a href="brand:library:Guide">Guide library</a> and the <a href="brand:library:Canva kits">Canva kits</a>.</p>`,
     },
   ]);
   assert.deepEqual(models[1]?.blocks[0], {

@@ -28,6 +28,9 @@ The same files are in three libraries on the Brand Guide site in SharePoint:
 - [Guide](library:Guide): this guide as a PDF and as a Word file, and a colour-swatches folder with
   the pictures the Colour page shows.
 
+The site also has the [Canva kits](library:Canva%20kits) library, with our Canva kits. They're only
+there, not in the public brand kit: see [Templates](templates.md).
+
 Once our SharePoint administrator has set it up, the logos also appear under **Your organization**
 when you add a picture to a SharePoint page.
 

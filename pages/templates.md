@@ -48,6 +48,17 @@ as it was.
 Each email signature file has its own steps at the top, for new Outlook, Outlook on the web and
 classic Outlook. Open the file in Edge or Chrome, and follow them.
 
+## Canva kits
+
+Our Canva kits are for anyone who makes ACCES designs in Canva. Each kit has a PDF of steps and a
+ZIP of the logos and fonts to upload into Canva. They're only on the Brand Guide site, in the
+[Canva kits library](library:Canva%20kits), not in the public brand kit. If you're outside ACCES
+and need one, write to <info@acceskenya.org>.
+
+- **Instagram kit:** our Instagram posts and stories. It sets up our Brand Kit in Canva, builds
+  four Brand Templates (an update, a success story, and a giving campaign as a post and as a
+  story), and shows how to make a post from one.
+
 ## Newsletters
 
 We don't have a newsletter template. The newsletter guidance is on the [Writing](writing.md) page:

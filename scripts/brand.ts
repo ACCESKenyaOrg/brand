@@ -126,6 +126,13 @@ export function rawUrl(path: string): string {
 export const LOGO_PACK = "assets/logos/acces-logo-pack";
 export const LOGO_ZIP = "assets/logos/acces-logo-pack.zip";
 
+/**
+ * The folder of the Canva kits, one folder for each kit, named as SharePoint shows it. Each holds
+ * the kit's PDF of steps and its ZIP of files, under the names they were delivered with. The kits
+ * go only to the Canva kits library, never to the GitHub Release.
+ */
+export const CANVA_KITS = "assets/canva-kits";
+
 /** The folder of the colour swatches: one PNG for each colour of the Colour page. */
 export const SWATCHES = "assets/colours";
 

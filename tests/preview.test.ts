@@ -86,6 +86,18 @@ test("preview links go to the preview's pages, the latest release and GitHub", (
   assert.ok(!html.includes("brand:"));
 });
 
+test("a link to Canva kits, which has no outside address, goes to the library on the site", () => {
+  const page: PageModel = {
+    ...LINKS,
+    blocks: [{ kind: "text", html: '<p><a href="brand:library:Canva kits">the kits</a></p>' }],
+  };
+  assert.ok(
+    previewPage(page, MODELS).includes(
+      '<a href="https://acceskenya.sharepoint.com/sites/BrandGuide/Canva%20kits">the kits</a>',
+    ),
+  );
+});
+
 test("a picture shows from the preview's images folder, with its alt text", () => {
   const html = previewPage(LINKS, MODELS);
   assert.ok(

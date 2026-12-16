@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { test } from "node:test";
-import { LOGO_PACK, SWATCHES } from "../scripts/brand.ts";
+import { CANVA_KITS, LOGO_PACK, SWATCHES } from "../scripts/brand.ts";
 import {
   type DriveItem,
   type DriveOps,
@@ -46,8 +46,13 @@ const model = (slug: string, blocks = [text(`<p>The ${slug} page.</p>`)]): PageM
 const models = (): PageModel[] => SLUGS.map((slug) => model(slug));
 
 interface Setup {
-  /** The libraries that are already there, with the names of the files at each one's root. */
+  /**
+   * The libraries that are already there, with the names of the files at each one's root. An empty
+   * Canva kits is always there, as the owner made it by hand, unless `missing` names it.
+   */
   libraries?: Partial<Record<Library, string[]>>;
+  /** Libraries the site doesn't have. */
+  missing?: Library[];
   /** The pages that are already there. */
   pages?: { name: string; description: string }[];
   /** Microsoft refuses (403): to make a library, to list the pages, or to make the Nth page. */
@@ -80,7 +85,9 @@ class FakeSite implements SiteOps {
 
   constructor(setup: Setup) {
     this.setup = setup;
-    for (const [name, names] of Object.entries(setup.libraries ?? {})) {
+    const there = { "Canva kits": [], ...setup.libraries };
+    for (const [name, names] of Object.entries(there)) {
+      if (setup.missing?.includes(name as Library)) continue;
       const library = this.add(name);
       for (const file of names) library.files.set(file, new Uint8Array([1]));
     }
@@ -222,10 +229,10 @@ class FakeSite implements SiteOps {
 
 const bytesOf = (value: string) => new TextEncoder().encode(value);
 
-/** The repository paths of the files the publisher uploads besides the kit: the pack and the swatches. */
+/** The repository paths of the files the publisher uploads besides the kit: the pack, the swatches and the Canva kits. */
 async function libraryFiles(): Promise<string[]> {
   const files: string[] = [];
-  for (const folder of [LOGO_PACK, SWATCHES]) {
+  for (const folder of [LOGO_PACK, SWATCHES, CANVA_KITS]) {
     const entries = await readdir(join(REPOSITORY, ...folder.split("/")), {
       recursive: true,
       withFileTypes: true,
@@ -333,6 +340,7 @@ test("publishes every file and every page when SharePoint allows it", async () =
   assert.ok(lines.includes(`- Logos: ${SITE}/Logos (made by the publisher)`));
   assert.ok(lines.includes(`- Templates: ${SITE}/Templates (made by the publisher)`));
   assert.ok(lines.includes(`- Guide: ${SITE}/Guide (made by the publisher)`));
+  assert.ok(lines.includes(`- Canva kits: ${SITE}/Canva kits (already there)`));
   assert.ok(lines.includes(`Files uploaded: ${KIT.length + pack.length}`));
   assert.equal(lines.at(-1), "SharePoint pages: published (8)");
   for (const line of lines) assert.ok(log.includes(line), "the log has every summary line");
@@ -352,10 +360,11 @@ test("makes a missing library, and marks it", async () => {
       ["Logos", `${SITE}/Logos`, true],
       ["Templates", `${SITE}/Templates`, true],
       ["Guide", `${SITE}/Guide`, true],
+      ["Canva kits", `${SITE}/Canva kits`, false],
     ],
   );
   assert.equal(MARKER_FILE, "_published-from-github.txt");
-  for (const name of ["Logos", "Templates", "Guide"]) {
+  for (const name of ["Logos", "Templates", "Guide", "Canva kits"]) {
     const marker = site.library(name).files.get(MARKER_FILE);
     assert.ok(marker);
     assert.equal(new TextDecoder().decode(marker), PAGE_MARKER);
@@ -363,10 +372,12 @@ test("makes a missing library, and marks it", async () => {
 });
 
 test("a library the run makes is marked at once, without looking for files in it", async () => {
-  const { site, deps } = harness({ libraries: { Templates: [MARKER_FILE] } });
+  const { site, deps } = harness({
+    libraries: { Templates: [MARKER_FILE], "Canva kits": [MARKER_FILE] },
+  });
   allPublished(await publish(ENV, deps));
   assert.deepEqual(site.made, ["Logos", "Guide"]);
-  assert.deepEqual(site.checked, ["exists Templates"]);
+  assert.deepEqual(site.checked, ["exists Templates", "exists Canva kits"]);
   for (const name of ["Logos", "Guide"]) {
     assert.deepEqual(site.library(name).uploads[0], {
       path: MARKER_FILE,
@@ -383,7 +394,7 @@ test("a 403 making a library stops the run, pointing at README B5", async () => 
   await assert.rejects(publish(ENV, deps), { message });
   assert.deepEqual(site.made, ["Logos"]);
   assert.equal(site.sent.length, 0);
-  assert.equal(site.libs.size, 0);
+  assert.deepEqual([...site.libs.keys()], ["Canva kits"]);
   assert.equal(summaries.at(-1)?.at(-1), message);
 });
 
@@ -396,7 +407,7 @@ test("an empty library made by hand is marked and used", async () => {
   assert.deepEqual(site.made, []);
   assert.deepEqual(
     report.libraries.map((library) => library.created),
-    [false, false, false],
+    [false, false, false, false],
   );
   assert.equal(new TextDecoder().decode(site.library("Logos").files.get(MARKER_FILE)), PAGE_MARKER);
   // Templates and Guide already had theirs.
@@ -417,6 +428,65 @@ test("a library holding files without the marker is left alone, and the run stop
   assert.deepEqual(uploads, []);
   assert.equal(site.library("Templates").files.size, 1);
   assert.equal(site.sent.length, 0);
+  assert.equal(summaries.at(-1)?.at(-1), message);
+});
+
+test("a missing Canva kits stops the run before anything is made, marked or uploaded", async () => {
+  const message =
+    'The library "Canva kits" isn\'t on the site. Make it by hand (README, B5), then run again.';
+  for (const libraries of [{}, { Logos: [], Templates: [], Guide: [] }]) {
+    const { site, deps, summaries } = harness({ libraries, missing: ["Canva kits"] });
+    await assert.rejects(publish(ENV, deps), { message });
+    assert.deepEqual(site.made, []);
+    assert.deepEqual(
+      [...site.libs.values()].flatMap((library) => library.uploads),
+      [],
+    );
+    assert.deepEqual(site.sent, []);
+    assert.deepEqual(site.published, []);
+    assert.equal(summaries.at(-1)?.at(-1), message);
+  }
+});
+
+test("an empty Canva kits made by hand is marked, and gets each kit's files at their paths", async () => {
+  const { site, deps } = harness();
+  allPublished(await publish(ENV, deps));
+  const canva = site.library("Canva kits");
+  assert.deepEqual(canva.uploads[0], { path: MARKER_FILE, mode: "fail", mayChange: false });
+  assert.equal(new TextDecoder().decode(canva.files.get(MARKER_FILE)), PAGE_MARKER);
+
+  const kits = (await libraryFiles()).filter((path) => path.startsWith(`${CANVA_KITS}/`));
+  const paths = kits.map((path) => path.slice(`${CANVA_KITS}/`.length));
+  assert.ok(paths.includes("Instagram kit/acces-instagram-kit-steps.pdf"));
+  assert.ok(paths.includes("Instagram kit/acces-instagram-kit-files.zip"));
+  assert.deepEqual([...canva.files.keys()].sort(), [MARKER_FILE, ...paths].sort());
+  for (const [index, path] of kits.entries()) {
+    const sent = await readFile(join(REPOSITORY, ...path.split("/")));
+    assert.deepEqual(canva.files.get(paths[index] ?? ""), sent, path);
+  }
+  assert.ok(canva.folders.has("Instagram kit"));
+  assert.equal(
+    canva.uploads
+      .filter((upload) => upload.path !== MARKER_FILE)
+      .every((u) => u.mode === "replace"),
+    true,
+  );
+});
+
+test("a Canva kits library holding files without the marker is left alone, and the run stops", async () => {
+  const { site, deps, summaries } = harness({
+    libraries: {
+      Logos: [MARKER_FILE],
+      Templates: [MARKER_FILE],
+      Guide: [MARKER_FILE],
+      "Canva kits": ["notes.docx"],
+    },
+  });
+  const message =
+    "The library \"Canva kits\" holds files the publisher didn't put there, so it won't touch it.";
+  await assert.rejects(publish(ENV, deps), { message });
+  assert.deepEqual(site.library("Canva kits").uploads, []);
+  assert.equal(site.library("Canva kits").files.size, 1);
   assert.equal(summaries.at(-1)?.at(-1), message);
 });
 
@@ -593,6 +663,7 @@ test("links go to the pages, the libraries and the files SharePoint holds", asyn
     '<a href="brand:kit:ACCES-brand-guide.pdf">the PDF</a>',
     '<a href="brand:kit:ACCES-email-signature.html">a signature</a>',
     '<a href="brand:library:Templates">Templates</a>',
+    '<a href="brand:library:Canva kits">Canva kits</a>',
     `<a href="brand:repo:${CONTACT_SHEET}">the sheet</a>`,
     '<a href="brand:repo:templates/ACCES letterhead.dotx">the letterhead</a>',
     '<a href="brand:repo:guide/print.css">the print styles</a>',
@@ -607,6 +678,7 @@ test("links go to the pages, the libraries and the files SharePoint holds", asyn
     `${SITE}/Guide/ACCES%20brand%20guide.pdf`,
     `${SITE}/Templates/Email%20signatures/ACCES%20email%20signature.html`,
     `${SITE}/Templates`,
+    `${SITE}/Canva kits`,
     `${SITE}/Logos/acces-logo-pack/contact-sheet.png`,
     `${SITE}/Templates/ACCES%20letterhead.dotx`,
     "https://github.com/ACCESKenyaOrg/brand/blob/main/guide/print.css",

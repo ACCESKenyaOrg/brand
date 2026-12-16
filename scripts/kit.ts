@@ -2,10 +2,10 @@
 // SharePoint libraries, and where the build finds it. Also the addresses where people outside ACCES
 // find the same files.
 
-import { LOGO_PACK, SWATCHES } from "./brand.ts";
+import { CANVA_KITS, LOGO_PACK, SWATCHES } from "./brand.ts";
 import type { Known } from "./pages.ts";
 
-export type Library = "Logos" | "Templates" | "Guide";
+export type Library = "Logos" | "Templates" | "Guide" | "Canva kits";
 
 export interface KitFile {
   /** The file's name in the GitHub Release: no spaces. */
@@ -68,12 +68,43 @@ export const KIT: readonly KitFile[] = [
   },
 ];
 
-/** The libraries, each with the address where people outside ACCES find the same files. */
-export const LIBRARIES: readonly { name: Library; outside: string }[] = [
-  { name: "Logos", outside: "https://github.com/ACCESKenyaOrg/brand/tree/main/assets/logos" },
-  { name: "Templates", outside: "https://github.com/ACCESKenyaOrg/brand/tree/main/templates" },
-  { name: "Guide", outside: "https://github.com/ACCESKenyaOrg/brand/releases/latest" },
+const SITE_ADDRESS = "https://acceskenya.sharepoint.com/sites/BrandGuide";
+
+/**
+ * The libraries of the Brand Guide site. `mayMake` says whether the publisher makes the library
+ * when it's missing; the owner makes any other by hand. `outside` is the address where people
+ * outside ACCES find the same files, or null when they're only on the site.
+ */
+export const LIBRARIES: readonly { name: Library; mayMake: boolean; outside: string | null }[] = [
+  {
+    name: "Logos",
+    mayMake: true,
+    outside: "https://github.com/ACCESKenyaOrg/brand/tree/main/assets/logos",
+  },
+  {
+    name: "Templates",
+    mayMake: true,
+    outside: "https://github.com/ACCESKenyaOrg/brand/tree/main/templates",
+  },
+  {
+    name: "Guide",
+    mayMake: true,
+    outside: "https://github.com/ACCESKenyaOrg/brand/releases/latest",
+  },
+  { name: "Canva kits", mayMake: false, outside: null },
 ];
+
+/**
+ * Where a link to a library goes in the PDF, the Word copy and the preview: where people outside
+ * ACCES find its files or, for a library that's only on the site, the library on the site.
+ */
+export function outsideAddress(name: string): string {
+  const library = LIBRARIES.find((entry) => entry.name === name);
+  if (library === undefined) {
+    throw new Error(`${name} isn't one of the libraries`);
+  }
+  return library.outside ?? `${SITE_ADDRESS}/${encodeURIComponent(library.name)}`;
+}
 
 export function releaseUrl(release: string): string {
   return `https://github.com/ACCESKenyaOrg/brand/releases/latest/download/${release}`;
@@ -87,17 +118,19 @@ export function repoUrl(path: string): string {
 
 /**
  * Where a file goes in the libraries: a pack file in Logos, under `acces-logo-pack/`; a colour
- * swatch in Guide, under `colour-swatches/`. Nothing else has a place.
+ * swatch in Guide, under `colour-swatches/`; a Canva kit's file in Canva kits, at its path in the
+ * kits' folder. Nothing else has a place.
  */
 export function libraryPathOf(repoPath: string): { library: Library; path: string } | undefined {
   const places: { folder: string; library: Library; under: string }[] = [
-    { folder: LOGO_PACK, library: "Logos", under: "acces-logo-pack" },
-    { folder: SWATCHES, library: "Guide", under: "colour-swatches" },
+    { folder: LOGO_PACK, library: "Logos", under: "acces-logo-pack/" },
+    { folder: SWATCHES, library: "Guide", under: "colour-swatches/" },
+    { folder: CANVA_KITS, library: "Canva kits", under: "" },
   ];
   for (const { folder, library, under } of places) {
     const prefix = `${folder}/`;
     if (repoPath.startsWith(prefix) && repoPath.length > prefix.length) {
-      return { library, path: `${under}/${repoPath.slice(prefix.length)}` };
+      return { library, path: `${under}${repoPath.slice(prefix.length)}` };
     }
   }
   return undefined;

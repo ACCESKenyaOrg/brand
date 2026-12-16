@@ -2,7 +2,7 @@
 // for the owner to look at before anything publishes.
 
 import { escapeHtml } from "./guide.ts";
-import { LIBRARIES, releaseUrl, repoUrl } from "./kit.ts";
+import { outsideAddress, releaseUrl, repoUrl } from "./kit.ts";
 import { type BrandRef, resolveRefs } from "./pages.ts";
 import type { PageModel } from "./sharepoint.ts";
 
@@ -20,13 +20,8 @@ function previewReference(ref: BrandRef, attribute: "href" | "src"): string {
       return previewFile(ref.slug);
     case "kit":
       return releaseUrl(ref.release);
-    case "library": {
-      const library = LIBRARIES.find((entry) => entry.name === ref.name);
-      if (library === undefined) {
-        throw new Error(`${ref.name} isn't one of the libraries`);
-      }
-      return library.outside;
-    }
+    case "library":
+      return outsideAddress(ref.name);
     case "repo":
       return attribute === "src"
         ? `images/${encodeURIComponent(pictureName(ref.path))}`

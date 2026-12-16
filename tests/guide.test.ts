@@ -251,6 +251,10 @@ test("references point at the PDF's pages, the release and GitHub", () => {
     "https://github.com/ACCESKenyaOrg/brand/tree/main/templates",
   );
   assert.equal(
+    resolveFor({ kind: "library", name: "Canva kits" }, "href"),
+    "https://acceskenya.sharepoint.com/sites/BrandGuide/Canva%20kits",
+  );
+  assert.equal(
     resolveFor({ kind: "repo", path: "templates/ACCES letterhead.dotx" }, "href"),
     "https://github.com/ACCESKenyaOrg/brand/blob/main/templates/ACCES%20letterhead.dotx",
   );

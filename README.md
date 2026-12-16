@@ -12,12 +12,13 @@ and the publisher's own messages name them the same way.
 ## 1. What this is
 
 - **For everyone at ACCES:** the Brand Guide site in SharePoint,
-  <https://acceskenya.sharepoint.com/sites/BrandGuide>. It has the guide's eight pages and three
-  libraries: Logos, Templates and Guide. Once B8 is done, the templates are also in Office's
-  **File → New**, and the logos in SharePoint's picture picker.
+  <https://acceskenya.sharepoint.com/sites/BrandGuide>. It has the guide's eight pages and four
+  libraries: Logos, Templates, Guide and Canva kits. Once B8 is done, the templates are also in
+  Office's **File → New**, and the logos in SharePoint's picture picker.
 - **For everyone else** (designers, printers, our partners in Kakamega): the public brand kit,
   <https://github.com/ACCESKenyaOrg/brand/releases/latest>. It has the guide as a PDF and a Word
-  file, the logo pack and the templates. Anyone can open it, with no account.
+  file, the logo pack and the templates. Anyone can open it, with no account. It doesn't have the
+  Canva kits: they're only on the Brand Guide site.
 
 **This repository is public.** Anyone can read every file in it, and all its history. So nothing
 private ever goes in it:
@@ -27,6 +28,10 @@ private ever goes in it:
 - no SharePoint or Entra IDs. The site's address is fine, and so are GitHub's public numbers for the
   organization and this repository, `365297173` and `1498590631`;
 - no person's name in a template's document properties: their author is `ACCES`.
+
+This holds for the Canva kits too. They're in this repository, in `assets/canva-kits/`, so anyone
+can find them on GitHub. Only the public brand kit and its "Source code" downloads leave them out.
+A Canva kit must hold nothing private.
 
 The checks on every pull request (section 3) refuse any other email address, phone number or ID they
 find in a page, this README, the code or a template. Once B4, step 4 is done, a pull request can't
@@ -40,6 +45,7 @@ be merged until they pass.
 | `assets/logos/` | The logo pack: its folders, in `acces-logo-pack/`, and the same files as one ZIP. The designer's logo files are unchanged. We added `png-on-white/` (each lockup PNG on a plain white background) and two lines about it in the pack's own `README.md`, on 16 December 2026. |
 | `assets/colours/` | One small PNG swatch for each colour on the Colour page, named after it, such as `leaf-orange.png`. The Colour page shows them. |
 | `assets/microsoft-365/` | Microsoft 365's two top-bar logos. Never move them (section 9). |
+| `assets/canva-kits/` | The Canva kits, one folder for each, such as `Instagram kit/`. Each holds a PDF of steps and a ZIP of the logos and fonts to upload into Canva. They go only to the Canva kits library, never to the public brand kit. |
 | `templates/` | The finished templates: the PowerPoint template, the two letterheads and the two email signatures, named as SharePoint shows them. |
 | `guide/` | How the PDF and the Word copy look: the PDF's stylesheet (`print.css`), the preview's (`preview.css`), the Word copy's styles (`reference.docx`), and the PDF's two fonts with their licences (`fonts/`). |
 | `scripts/` | The code that builds the guide and publishes it. It runs on Node alone, with no packages. |
@@ -203,8 +209,10 @@ and whenever you select **Run workflow**. It has three jobs.
    keeps them with the run, as `brand-kit`, `pages-preview` and `sharepoint-pages`.
 
 2. **Publish to SharePoint**, only on `main`, and only once `SHAREPOINT_SITE_URL` is set (B4). It:
-   1. finds each of its three libraries, or makes it if it's missing, and checks that it's its own:
-      marked with `_published-from-github.txt`, or empty;
+   1. finds each of its four libraries, and checks that it's its own: marked with
+      `_published-from-github.txt`, or empty. It makes `Logos`, `Templates` and `Guide` if one is
+      missing. It never makes `Canva kits`: the owner makes that one by hand (B5, part 4), and has
+      made it. If it isn't on the site, the run stops before it changes anything;
 
    2. uploads each file over its last copy:
 
@@ -213,6 +221,7 @@ and whenever you select **Run workflow**. It has three jobs.
       | Logos | `acces-logo-pack.zip`, and the pack's folders, in `acces-logo-pack/`: `svg/`, `pdf/`, `png/` (transparent), `png-on-white/` (the lockup PNGs on white) and `social/`, with the pack's README and contact sheet |
       | Templates | `ACCES presentation.potx`, `ACCES letterhead.dotx` and `ACCES Foundation letterhead.dotx`, and in `Email signatures/`, `ACCES email signature.html` and `ACCES Foundation email signature.html` |
       | Guide | `ACCES brand guide.pdf` and `ACCES brand guide.docx`, and in `colour-swatches/`, the PNG swatches the Colour page shows |
+      | Canva kits | Each kit's folder from `assets/canva-kits/`, with its two files: for the Instagram kit, `Instagram kit/acces-instagram-kit-steps.pdf` and `Instagram kit/acces-instagram-kit-files.zip` |
 
    3. makes or updates the eight pages in **Site Pages**, and publishes each one: `brand-home.aspx`,
       `brand-logo.aspx`, `brand-colour.aspx`, `brand-type.aspx`, `brand-writing.aspx`,
@@ -228,14 +237,14 @@ and whenever you select **Run workflow**. It has three jobs.
    holds the kit back. Its eight files are `ACCES-brand-guide.pdf`, `ACCES-brand-guide.docx`,
    `acces-logo-pack.zip`, `ACCES-presentation.potx`, `ACCES-letterhead.dotx`,
    `ACCES-Foundation-letterhead.dotx`, `ACCES-email-signature.html` and
-   `ACCES-Foundation-email-signature.html`.
+   `ACCES-Foundation-email-signature.html`. The Canva kits aren't in it.
 
 **What a publish never touches.** It never deletes anything, anywhere. It changes no file, library
 or page that isn't its own. A library with one of its names that holds someone else's files, or a
 page with one of its names that it didn't make, stops the run. (An empty library with one of its
-names, such as one made by hand in B5, becomes its own.) It never changes the site's settings,
-permissions, menu, home page or theme, or the Brand Center: those are the owner's steps (B6–B8). Its
-Microsoft permission reaches this one site and no other (B3).
+names, such as `Canva kits`, made by hand in B5, becomes its own.) It never makes `Canva kits`. It
+never changes the site's settings, permissions, menu, home page or theme, or the Brand Center: those
+are the owner's steps (B6–B8). Its Microsoft permission reaches this one site and no other (B3).
 
 A pull request's run only builds. The publisher's credential accepts `main` alone, so a pull
 request can't reach SharePoint or the Release.
@@ -550,30 +559,35 @@ stranger's pull request wait for you before it runs at all.
    - Logos: https://acceskenya.sharepoint.com/sites/BrandGuide/Logos (made by the publisher)
    - Templates: https://acceskenya.sharepoint.com/sites/BrandGuide/Templates (made by the publisher)
    - Guide: https://acceskenya.sharepoint.com/sites/BrandGuide/Guide (made by the publisher)
+   - Canva kits: https://acceskenya.sharepoint.com/sites/BrandGuide/Canva%20kits (already there)
 
-   Files uploaded: 159
+   Files uploaded: 161
 
    SharePoint pages: published (8)
    ```
 
    "already there" in place of "made by the publisher" means the library was made by hand (part 4).
-   The number of files grows if the logo pack or the colours do.
+   `Canva kits` always says "already there": the publisher never makes it, and you have made it
+   already. The number of files grows if the logo pack, the colours or the Canva kits do: by two for
+   each Canva kit.
 
 3. Check the site:
    1. Open <https://acceskenya.sharepoint.com/sites/BrandGuide/SitePages/brand-home.aspx>.
       Expected: the guide's home page, "ACCES brand guide", with the logo and links to the seven
       other pages.
-   2. Select the gear (**Settings**), then **Site contents**. Expected: **Logos**, **Templates** and
-      **Guide** are listed.
+   2. Select the gear (**Settings**), then **Site contents**. Expected: **Logos**, **Templates**,
+      **Guide** and **Canva kits** are listed.
 
-4. **If a library couldn't be made:** the run is red, and its **Publish** step ends
-   `SharePoint refused to create the library "…" (HTTP 403 …). Make it by hand (README, B5), then
-   run again.`
+4. **If a library couldn't be made, or `Canva kits` isn't there:** the run is red, and its
+   **Publish** step ends `SharePoint refused to create the library "…" (HTTP 403 …). Make it by
+   hand (README, B5), then run again.` or `The library "Canva kits" isn't on the site. Make it by
+   hand (README, B5), then run again.` When it's `Canva kits`, the run stopped before it changed
+   anything on the site.
    1. On the site, select the gear (**Settings**), then **Site contents**. Note which of `Logos`,
-      `Templates` and `Guide` are missing.
+      `Templates`, `Guide` and `Canva kits` are missing.
    2. For each one that's missing:
       1. Select **+ New**, then **Document library**, then **Blank library**.
-      2. In **Name**, type its name exactly: `Logos`, `Templates` or `Guide`.
+      2. In **Name**, type its name exactly: `Logos`, `Templates`, `Guide` or `Canva kits`.
       3. Leave **Description** empty, and select **Create**.
       4. Put nothing in it.
    3. Run the publish again: on **Publish the brand guide** (part 1), select **Run workflow**, keep
@@ -699,6 +713,10 @@ look**.
 
 A SharePoint administrator does this step, after B5.
 
+Register only `Templates` and `Logos`. **Don't register `Canva kits`** as an organization assets
+library: its kits are only for people who open the Brand Guide site, and they aren't Office
+templates or pictures to pick.
+
 1. Open the Brand Center (B7, step 1), and look for a way to add organization asset libraries. If
    there isn't one, skip this step and do steps 2–5, in PowerShell. If there is:
    1. Add the `Templates` library as Office templates, with its address from B5's summary.
@@ -782,6 +800,7 @@ GitHub emails you when a run fails (B4, step 3).
 | `open site: HTTP 404` | There's no site at `SHAREPOINT_SITE_URL`. | Check the variable (B4, step 2): it must be `https://acceskenya.sharepoint.com/sites/BrandGuide`. |
 | `open site`, `list libraries`, `check …`, `create folder …` or `upload …`, with `HTTP 401` or `HTTP 403` (often `accessDenied`) | Microsoft signed the app in, but it can't reach the site: the site's grant may be gone, or `Sites.Selected` may have lost its admin consent. | Check the grant: sign in to Graph Explorer and consent again (B3, steps 1–2), find the site's ID (B3, step 3), and run **GET** on the address from B3, step 4, part 2, expecting what B3, step 5 expects; then remove the consent (B3, steps 6–7). Make the grant again (B3) only if it's gone. Check that **API permissions** shows "Granted for …" (B2, step 5). If both are right, tell the agent the line. Never grant more than `write`. |
 | `SharePoint refused to create the library "…" (HTTP 403 …). Make it by hand (README, B5), then run again.` | The app may write on the site, but not make a library there. | Make that library, and any other that's missing, by hand (B5, part 4). Then run it again. |
+| `The library "Canva kits" isn't on the site. Make it by hand (README, B5), then run again.` | The publisher never makes `Canva kits`: the owner makes it by hand. It's gone, or renamed. The run stopped before it changed anything. | Make the library by hand, with exactly that name (B5, part 4). Then run it again. |
 | `The library "…" holds files the publisher didn't put there, so it won't touch it.` | A library of that name holds files, but not the publisher's mark, `_published-from-github.txt`. | Delete nothing. If the mark was deleted from the publisher's own library, restore it: on the site, select **Settings**, then **Site contents**, then **Recycle bin**; tick `_published-from-github.txt` and select **Restore**. Then run it again. If the library is someone else's, tell the agent. |
 | `A page named brand-….aspx exists that the publisher didn't make: rename or delete it by hand, then run again.` | A page of that name is in **Site Pages**, without the publisher's mark in its description. | Open it. If it's someone else's page, rename it (**Site Pages**, **⋯**, **Rename**). If it's an old copy of the publisher's page whose description was changed by hand, delete it (**⋯**, **Delete**). Then run it again. If it was `brand-home.aspx`, do B6 again afterwards. |
 | `SharePoint pages: refused (HTTP 403 …). … See README, B5.`, in a green run | Microsoft doesn't let the app make pages with `Sites.Selected` and `write`. Every file was published. | Not a failure. The first time, do B5, part 5. Never grant more permission. |
@@ -906,3 +925,20 @@ them in this repository:
 
 - **The publisher's messages** name this README's steps B5 and B8 (`scripts/publish.ts`): keep their
   numbers.
+
+- **Add a Canva kit:** it takes one commit, with no change to the code.
+  1. In `assets/canva-kits/`, make a folder named as SharePoint should show it, such as
+     `Holiday postcard`.
+  2. Put the kit's two files in it, under the names they were delivered with: one PDF of steps and
+     one ZIP of files. Never rename them: the steps name both files, and the owner sends people
+     links to them.
+  3. In `pages/templates.md`, under `## Canva kits`, add a line that starts with the folder's name
+     in bold, and says what the kit is for: `- **Holiday postcard:** …`.
+
+  That's all. The publisher finds the folder by itself and uploads it to the Canva kits library,
+  and the checks fail if a folder has no line on the page, a line has no folder, or the folder
+  holds anything but its PDF and its ZIP. The kit is in this public repository, so check that its
+  files hold nothing private (section 1): the checks read the ZIP's text files and the PDF's
+  author and links. The kit never goes in the Release: `tests/build.test.ts` checks its files
+  aren't in the public brand kit, and `.gitattributes` keeps them out of GitHub's "Source code"
+  downloads.

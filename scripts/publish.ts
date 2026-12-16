@@ -1,15 +1,17 @@
 // `node scripts/publish.ts`: the only code that writes to SharePoint. It runs on `main` in GitHub
-// Actions, after the build, and puts the brand kit in three libraries and the guide's pages on the
-// site. It never deletes, and it touches only what it made: a library with its marker file (or an
-// empty one) and a page named `brand-<slug>.aspx` with its marker in the description. Nothing it
-// reads, sends or prints holds a credential, and an error names a step and a code.
+// Actions, after the build, and puts the brand kit and the Canva kits in four libraries and the
+// guide's pages on the site. It makes Logos, Templates and Guide if they're missing, but never
+// Canva kits: the owner makes that one by hand. It never deletes, and it touches only what it made:
+// a library with its marker file (or an empty one) and a page named `brand-<slug>.aspx` with its
+// marker in the description. Nothing it reads, sends or prints holds a credential, and an error
+// names a step and a code.
 //
 // The owner reads its summary after the first run (README, B5) to learn two things: whether
 // Microsoft let the app make the libraries, and whether it let the app make pages.
 
 import { appendFile, readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
-import { LOGO_PACK, SWATCHES } from "./brand.ts";
+import { CANVA_KITS, LOGO_PACK, SWATCHES } from "./brand.ts";
 import {
   credentialsFromEnv,
   type DriveOps,
@@ -41,7 +43,7 @@ export interface PublishDeps {
 
 export interface PublishReport {
   libraries: { name: Library; webUrl: string; created: boolean }[];
-  /** The files uploaded: the kit's, the logo pack's and the colour swatches', not the markers. */
+  /** The files uploaded, not the markers: the kit's, the logo pack's, the swatches' and the Canva kits'. */
   files: number;
   pages:
     | { result: "published"; count: number }
@@ -120,10 +122,10 @@ function parseModels(bytes: Uint8Array): PageModel[] {
   return data;
 }
 
-/** The repository paths of the files uploaded besides the kit: the logo pack's and the swatches'. */
+/** The repository paths of the files uploaded besides the kit: the pack's, the swatches' and the Canva kits'. */
 async function libraryFiles(): Promise<string[]> {
   const files: string[] = [];
-  for (const folder of [LOGO_PACK, SWATCHES]) {
+  for (const folder of [LOGO_PACK, SWATCHES, CANVA_KITS]) {
     const entries = await onDisk(`Listing ${folder}`, () =>
       readdir(join(REPOSITORY, ...folder.split("/")), { recursive: true, withFileTypes: true }),
     );
@@ -181,11 +183,21 @@ async function makeLibrary(site: SiteOps, name: Library): Promise<LibraryInfo> {
 }
 
 /**
- * Each library, made if it's missing, and the publisher's: marked, or empty and then marked. One
- * this run made is marked at once: it's the publisher's, so there's nothing to look for in it.
+ * Each library, made if it's missing and the publisher may make it, and the publisher's: marked, or
+ * empty and then marked. One this run made is marked at once: it's the publisher's, so there's
+ * nothing to look for in it. A missing library the publisher may not make stops the run before
+ * anything is made, marked or uploaded.
  */
 async function claimLibraries(site: SiteOps, log: (line: string) => void): Promise<Claimed[]> {
   const existing = await site.libraries();
+  const byHand = LIBRARIES.find(
+    ({ name, mayMake }) => !mayMake && !existing.some((library) => library.name === name),
+  );
+  if (byHand !== undefined) {
+    throw new Error(
+      `The library "${byHand.name}" isn't on the site. Make it by hand (README, B5), then run again.`,
+    );
+  }
   const claimed: Claimed[] = [];
   for (const { name } of LIBRARIES) {
     let info = existing.find((library) => library.name === name);
