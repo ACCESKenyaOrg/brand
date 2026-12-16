@@ -16,6 +16,7 @@ const SKIPPED_PATHS = new Set([
   "docs/superpowers",
   ".superpowers",
   ".copilot",
+  ".impeccable",
   "guide/fonts",
   "package-lock.json",
 ]);

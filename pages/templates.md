@@ -1,0 +1,54 @@
+---
+title: Templates
+order: 7
+---
+
+Our templates already have the right logo, colours and fonts. Start from one whenever you can.
+
+## Our templates
+
+| Template | Use it for |
+| --- | --- |
+| ACCES presentation (PowerPoint) | Slides for ACCES or the ACCES Foundation, in 16:9. It has layouts for a title slide, a Foundation title slide, sections, content, two columns, a title only, a blank slide, and a thank-you slide with our contact details. |
+| ACCES letterhead (Word) | Letters from ACCES. It has our full-name logo, our contact details and the Society's charity number. |
+| ACCES Foundation letterhead (Word) | Letters from the ACCES Foundation, for example about legacy gifts. It has the Foundation's logo, our contact details and the Foundation's charity number. |
+| ACCES email signature | Your Outlook signature, when you write for ACCES. |
+| ACCES Foundation email signature | Your Outlook signature, when you write for the ACCES Foundation. |
+
+## In File → New
+
+Once our SharePoint administrator has set it up, the PowerPoint template and both letterheads
+appear in Office's **File → New**:
+
+1. Open PowerPoint or Word on your computer.
+2. Select **File → New**.
+3. Select the tab with our organization's name.
+4. Select the template you need. Office opens a new file from it.
+
+Microsoft's conditions:
+
+- **Desktop apps:** Word and PowerPoint, with Microsoft 365 Apps version 2002 or later.
+- **PowerPoint on the web:** only with an Office 365 E3 or E5 licence. There, the templates aren't
+  in the **New** menu: on PowerPoint's start page, select **Office Template Library**.
+- **Word on the web:** never. Use Word on your computer instead.
+- **Timing:** after setup, it can take up to 24 hours before the templates appear.
+
+## Or download them
+
+If you don't see them in File → New, or you don't have an ACCES account, download them instead:
+
+- people at ACCES: from the [Templates library](library:Templates) on the Brand Guide site;
+- anyone: from the brand kit on the [Downloads](downloads.md) page.
+
+Then open the template file. Word or PowerPoint starts a new file from it, and the template stays
+as it was.
+
+## Email signatures
+
+Each email signature file has its own steps at the top, for new Outlook, Outlook on the web and
+classic Outlook. Open the file in Edge or Chrome, and follow them.
+
+## Newsletters
+
+We don't have a newsletter template. The newsletter guidance is on the [Writing](writing.md) page:
+the logo, the colours for buttons and links, the fonts and the voice.

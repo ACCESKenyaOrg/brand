@@ -1,0 +1,137 @@
+---
+title: Logo
+order: 2
+---
+
+Our logo is a dark acacia tree in front of a maple leaf that fades from orange to white, with the
+word ACCES. There are ten versions of it, called lockups. Every one is in the logo pack, on the
+[Downloads](downloads.md) page. Always use a file from the pack. Never redraw, retype or edit the
+logo.
+
+## Which logo when
+
+Pick the stacked version (words underneath) for square or tall spaces. Pick the horizontal version
+(words to the right) for wide, short spaces.
+
+The smallest width is for the whole logo, on screen (px) and in print (mm). Never show a logo
+smaller than that.
+
+| Lockup | Use it for | Files | Smallest width |
+| --- | --- | --- | --- |
+| 1 ACCES underneath | Everyday: website, documents, social posts | acces-logo-stacked | 60 px / 16 mm |
+| 2 ACCES to the right | Everyday: website, documents, social posts | acces-logo-horizontal | 140 px / 37 mm |
+| 3 Full name underneath | Formal: the full name on letterhead, certificates, reports | acces-logo-name-stacked | 150 px / 40 mm |
+| 4 Full name to the right | Formal: the full name on letterhead, certificates, reports | acces-logo-name-horizontal | 210 px / 56 mm |
+| 5 ACCES est. 1993 | Anniversary campaigns only | acces-logo-est1993-stacked | 120 px / 32 mm |
+| 6 ACCES and tagline | Campaigns with room for the tagline | acces-logo-tagline-horizontal | 330 px / 87 mm |
+| 7 Faded leaf, no words | Square or tiny spaces: profile pictures, stamps | acces-logo-mark | 48 px / 13 mm |
+| 8 Flat leaf, no words | Tiny icons only: favicons, browser tabs | acces-logo-mark-flat | 16 px (screen icons only) |
+| 9 ACCES Foundation underneath | ACCES Foundation (legacy gifts) | acces-logo-foundation-stacked | 140 px / 37 mm |
+| 10 ACCES Foundation to the right | ACCES Foundation (legacy gifts) | acces-logo-foundation-horizontal | 170 px / 45 mm |
+
+The files column gives the start of each file's name. Each lockup comes as SVG, PDF and PNG: for
+example, acces-logo-stacked.svg, acces-logo-stacked.pdf and acces-logo-stacked-1024.png.
+
+## When the space is too small
+
+Below its smallest width, the logo's smallest words drop under 11 px (about 8 pt), or the leaf
+loses its fade. Then switch to a simpler lockup:
+
+- From 6 (ACCES and tagline), switch to 2 (ACCES to the right).
+- From 4 (Full name to the right), switch to 2 (ACCES to the right).
+- From 3 (Full name underneath), switch to 1 (ACCES underneath).
+- From 5 (ACCES est. 1993), switch to 1 (ACCES underneath).
+- From 9 (ACCES Foundation underneath), switch to 1 (ACCES underneath).
+- From 10 (ACCES Foundation to the right), switch to 2 (ACCES to the right).
+- From 1 or 2, switch to 7 (Faded leaf, no words).
+
+## Clear space
+
+Keep empty space on every side of the logo of at least one fifth of the leaf's width. No text,
+edges or other logos go inside that space.
+
+For example, the horizontal logo shown 177 px wide has a leaf about 61 px wide, so keep at least
+12 px clear on every side.
+
+## Light grounds only
+
+Put the logo only on a light ground:
+
+- white;
+- Peach 50 (#fdf1ea);
+- a plain, light area of a photo.
+
+Never put it on Brand Charcoal, on any dark colour, or on a busy photo. If the space is dark, give
+the logo its own white or Peach 50 strip or panel.
+
+## Never recolour
+
+The logo keeps its own colours, everywhere:
+
+- The tree and the word ACCES are near-black #181617.
+- The leaf is its own orange fade: #cf512f, #d26037, #dc7e56 and #e49470, fading to transparent.
+- The flat leaf is solid #da572b.
+
+Never change them: not to charcoal, not to white, and not to match a poster or a photo.
+
+## Versions we never use
+
+Never make or use these versions. None of them is in the pack:
+
+- a white tree, or any reversed logo (light on dark);
+- an outline version (the logo drawn as lines, not filled in);
+- a stretched, squashed, rotated or cropped logo;
+- the logo's words re-spaced, retyped or set in another font;
+- a logo with a shadow or a glow.
+
+If you have an old file that looks like one of these, replace it with a file from the pack.
+
+## The faded leaf and the flat leaf
+
+Use the faded leaf everywhere it fits. Every lockup has it, except number 8.
+
+Use the flat leaf (lockup 8) only for tiny icons: favicons and browser tabs. It is never the main
+logo.
+
+## The est. 1993 logo
+
+Use lockup 5, ACCES est. 1993, for anniversary campaigns only. Everywhere else, use another
+lockup.
+
+## The ACCES Foundation
+
+The ACCES Foundation has its own two lockups: 9 (ACCES Foundation underneath) and 10 (ACCES
+Foundation to the right). Use them on anything from the Foundation, such as its letterhead and its
+material about legacy gifts. The same rules apply: smallest widths, clear space, light grounds
+only, never recoloured.
+
+![The ACCES Foundation logo: the dark acacia tree in front of the orange maple leaf, with ACCES and FOUNDATION to the right](../assets/logos/acces-logo-pack/png/acces-logo-foundation-horizontal-1024.png)
+
+## Which format where
+
+- **Microsoft Office and SharePoint:** PNG, or SVG. Use a PNG at least as wide as you show it; the
+  1024 px file suits most documents and pages. SVG stays sharp at any size in Microsoft 365. The
+  PNGs are tagged 300 dpi, so in Word or PowerPoint the 1024 px file arrives about 87 mm (3.4 in)
+  wide.
+- **Print:** PDF. These are vector files in RGB. If a printer needs CMYK or EPS, ask us at
+  <info@acceskenya.org>.
+- **Web:** SVG.
+- **Social profile pictures:** the social folder (1080 × 1080 px, on white or on Peach 50).
+- **Favicons:** png/acces-logo-mark-flat-favicon-16, -32, -48 and -180 (the Apple touch icon,
+  on solid white), and svg/acces-logo-mark-flat-favicon.svg.
+
+## What's in the pack
+
+- **svg:** all ten lockups, plus the favicon drawing. The words are drawn as shapes, so you need
+  no fonts.
+- **pdf:** all ten lockups, vector, one page each.
+- **png:** transparent PNGs. Each name ends in its size, the long side in pixels: 256, 512, 1024,
+  2048 and 4096. For example, acces-logo-horizontal-1024.png is 1024 px wide. The tagline lockup
+  starts at 512, because 256 is below its smallest width. The two leaf-only marks also come as
+  squares, from 64 to 512 px.
+- **social:** two profile squares, one on white and one on Peach 50.
+- **contact-sheet.png:** every lockup at a glance, as below.
+
+## Every logo at a glance
+
+![The logo pack's contact sheet: all ten lockups on white and on Peach 50, the clear-space example, the squares, the favicons, the social squares and the rules](../assets/logos/acces-logo-pack/contact-sheet.png)
