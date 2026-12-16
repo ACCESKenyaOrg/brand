@@ -1,0 +1,198 @@
+import assert from "node:assert/strict";
+import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { pathToFileURL } from "node:url";
+import { LOGO_PACK, LOGO_ZIP } from "../scripts/brand.ts";
+import { type BuildDeps, runBuild } from "../scripts/build.ts";
+import {
+  chromeArgs,
+  formatUpdated,
+  pandocDocxArgs,
+  pandocPageArgs,
+  pdfReferences,
+} from "../scripts/guide.ts";
+import { KIT, releaseUrl } from "../scripts/kit.ts";
+import { readPages } from "../scripts/pages.ts";
+import { REPOSITORY, type RunTool, ToolError, type ToolName } from "../scripts/tools.ts";
+
+const SCRATCH = join(REPOSITORY, "dist", "build-test");
+after(() => rm(SCRATCH, { recursive: true, force: true }));
+
+const LOGO_PNG = `${LOGO_PACK}/png/acces-logo-horizontal-1024.png`;
+const HOME_HTML = [
+  `<p><img src="../${LOGO_PNG}" alt="The ACCES logo" /></p>`,
+  `<p>See <a href="downloads.md">Downloads</a>, <a href="kit:ACCES-brand-guide.pdf">the PDF</a> and the <a href="library:Guide">Guide library</a>.</p>`,
+].join("\n");
+const LOGO_HTML = `<p><img src="../${LOGO_PACK}/contact-sheet.png" alt="Contact sheet" /></p>`;
+
+interface Call {
+  tool: ToolName;
+  args: string[];
+  cwd: string | undefined;
+}
+
+interface PdfOptions {
+  pages?: number;
+  mediaBox?: string;
+  fonts?: string[];
+}
+
+function fakePdf({ pages = 10, mediaBox = "[0 0 612 792]", fonts }: PdfOptions): string {
+  const names = fonts ?? ["AAAAAA+BricolageGrotesque-Bold", "BBBBBB+Figtree-Regular"];
+  return [
+    "%PDF-1.4",
+    `2 0 obj\n<</Type /Pages /Count ${pages}>>\nendobj`,
+    ...Array.from({ length: pages }, (_, index) => {
+      return `${index + 3} 0 obj\n<</Type /Page /Parent 2 0 R /MediaBox ${mediaBox}>>\nendobj`;
+    }),
+    ...names.map((name) => `<</Type /FontDescriptor /FontName /${name}>>`),
+    "%%EOF",
+  ].join("\n");
+}
+
+const argValue = (args: string[], prefix: string): string =>
+  args.find((arg) => arg.startsWith(prefix))?.slice(prefix.length) ?? "";
+
+function fakeTools(options: { pdf?: PdfOptions; failOn?: string } = {}) {
+  const calls: Call[] = [];
+  const tool: RunTool = async (name, args, runOptions) => {
+    calls.push({ tool: name, args, cwd: runOptions?.cwd });
+    if (name === "git") {
+      return { stdout: "2026-12-15\n" };
+    }
+    if (name === "chrome") {
+      await writeFile(argValue(args, "--print-to-pdf="), fakePdf(options.pdf ?? {}));
+      return { stdout: "" };
+    }
+    if (args.includes("--to=docx")) {
+      await writeFile(argValue(args, "--output="), "a Word file");
+      return { stdout: "" };
+    }
+    const file = args.at(-1) ?? "";
+    if (file === options.failOn) {
+      throw new ToolError("pandoc", 64);
+    }
+    const html: Record<string, string> = { "pages/home.md": HOME_HTML, "pages/logo.md": LOGO_HTML };
+    return { stdout: html[file] ?? '<h2 id="x-one">One</h2>\n<p>Text.</p>' };
+  };
+  return { tool, calls };
+}
+
+async function build(options: Parameters<typeof fakeTools>[0] = {}) {
+  await mkdir(SCRATCH, { recursive: true });
+  const out = await mkdtemp(join(SCRATCH, "run-"));
+  const fake = fakeTools(options);
+  const lines: string[] = [];
+  const deps: BuildDeps = { tool: fake.tool, log: (line) => lines.push(line), out };
+  await runBuild({}, deps);
+  return { out, lines, ...fake };
+}
+
+test("the build converts each page, prints the PDF, makes the Word copy and stages the kit", async () => {
+  const { out, lines, calls } = await build();
+  const guide = join(out, "guide");
+  const pages = await readPages(join(REPOSITORY, "pages"));
+
+  const converted = calls.filter((call) => call.args.includes("--to=html5"));
+  assert.deepEqual(
+    converted.map((call) => call.args),
+    pages.map((page) => pandocPageArgs(page.file, page.slug)),
+  );
+  assert.ok(converted.every((call) => call.cwd === REPOSITORY));
+  assert.ok(
+    calls.some((call) => call.tool === "git" && call.args.join(" ") === "log -1 --format=%cs"),
+  );
+
+  const print = await readFile(join(guide, "print.html"), "utf8");
+  assert.ok(print.includes(`Updated ${formatUpdated("2026-12-15")}`));
+  assert.ok(print.includes('href="#page-downloads"'));
+  assert.ok(print.includes(`href="${releaseUrl("ACCES-brand-guide.pdf")}"`));
+  assert.ok(print.includes('href="https://github.com/ACCESKenyaOrg/brand/releases/latest"'));
+  const picture = pdfReferences(out)({ kind: "repo", path: LOGO_PNG }, "src");
+  assert.ok(print.includes(`src="${picture}"`));
+  assert.ok(
+    print.includes(
+      `src="${pdfReferences(out)({ kind: "repo", path: `${LOGO_PACK}/svg/acces-logo-horizontal.svg` }, "src")}"`,
+    ),
+  );
+  assert.equal(print.split("url(data:font/woff2;base64,").length - 1, 2);
+  for (const page of pages) {
+    assert.ok(print.includes(`<h1 id="page-${page.slug}">`), page.slug);
+  }
+
+  const chrome = calls.filter((call) => call.tool === "chrome");
+  assert.equal(chrome.length, 1);
+  const args = chrome[0]?.args ?? [];
+  const pdfPath = join(guide, "ACCES brand guide.pdf");
+  const profile = argValue(args, "--user-data-dir=");
+  assert.deepEqual(args, chromeArgs(join(guide, "print.html"), pdfPath, profile));
+  assert.equal(args.at(-1), pathToFileURL(join(guide, "print.html")).href);
+  await assert.rejects(access(profile));
+
+  const word = await readFile(join(guide, "word.html"), "utf8");
+  assert.ok(word.includes('href="#page-downloads"'));
+  assert.ok(!word.includes("@font-face"));
+  const sheet = pdfReferences(out)({ kind: "repo", path: `${LOGO_PACK}/contact-sheet.png` }, "src");
+  assert.ok(print.includes(`<img src="${sheet}" alt="Contact sheet" />`));
+  assert.match(
+    word,
+    new RegExp(`<img src="${sheet}" alt="Contact sheet" width="[\\d.]+in" height="[\\d.]+in" />`),
+  );
+  const docx = calls.filter((call) => call.args.includes("--to=docx"));
+  assert.equal(docx.length, 1);
+  assert.deepEqual(
+    docx[0]?.args,
+    pandocDocxArgs(join(guide, "word.html"), join(guide, "ACCES brand guide.docx"), guide),
+  );
+  assert.equal(docx[0]?.cwd, REPOSITORY);
+
+  const kit = (await readdir(join(out, "kit"))).sort();
+  assert.deepEqual(kit, KIT.map((file) => file.release).sort());
+  assert.deepEqual(
+    await readFile(join(out, "kit", "ACCES-brand-guide.pdf")),
+    await readFile(pdfPath),
+  );
+  assert.equal(await readFile(join(out, "kit", "ACCES-brand-guide.docx"), "utf8"), "a Word file");
+  assert.deepEqual(
+    await readFile(join(out, "kit", "acces-logo-pack.zip")),
+    await readFile(join(REPOSITORY, LOGO_ZIP)),
+  );
+
+  assert.deepEqual(await readdir(out), ["guide", "kit"]);
+  assert.equal(lines.length > 0, true);
+  assert.ok(
+    lines.some((line) => /^PDF: .*, 10 pages, [\d,]+ bytes$/.test(line)),
+    lines.join("\n"),
+  );
+  assert.ok(
+    lines.some((line) => /^Word copy: .*, 11 bytes$/.test(line)),
+    lines.join("\n"),
+  );
+  assert.ok(lines.includes("Kit: 8 files"), lines.join("\n"));
+});
+
+test("a PDF without the brand fonts fails the build", async () => {
+  const message = "The PDF doesn't use Bricolage Grotesque and Figtree: the fonts didn't load.";
+  await assert.rejects(build({ pdf: { fonts: ["Arial-Regular"] } }), { message });
+  await assert.rejects(build({ pdf: { fonts: ["AAAAAA+BricolageGrotesque-Bold"] } }), { message });
+  await assert.rejects(build({ pdf: { fonts: ["BBBBBB+Figtree-Regular"] } }), { message });
+});
+
+test("a PDF with too few pages, or not on US Letter, fails the build", async () => {
+  await assert.rejects(build({ pdf: { pages: 8 } }), {
+    message: "The PDF has 8 pages: the guide needs at least 9.",
+  });
+  await assert.rejects(build({ pdf: { mediaBox: "[0 0 595 842]" } }), {
+    message: "The PDF's page size is [0 0 595 842], not US Letter ([0 0 612 792]).",
+  });
+});
+
+test("a pandoc failure fails the build, naming pandoc and the page", async () => {
+  await assert.rejects(build({ failOn: "pages/colour.md" }), (error: unknown) => {
+    assert.ok(error instanceof Error);
+    assert.match(error.message, /pandoc exited with code 64/);
+    assert.match(error.message, /pages\/colour\.md/);
+    return true;
+  });
+});
