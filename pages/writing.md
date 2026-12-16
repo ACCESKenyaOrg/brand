@@ -35,8 +35,8 @@ Use Canadian spelling: colour, centre, honour, cheque.
 
 When you need to tell the two charities apart, call them "the Society" and "the Foundation".
 
-Say "ACCES Kenya" only when you mean our website, acceskenya.org. It is never our name: don't use
-it for the organization, the Society or the Foundation.
+Say "ACCES Kenya" only when you mean our website, www\.acceskenya.org. It is never our name: don't
+use it for the organization, the Society or the Foundation.
 
 ## Legacy gifts and the ACCES Foundation
 

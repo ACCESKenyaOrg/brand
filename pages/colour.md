@@ -4,7 +4,7 @@ order: 3
 ---
 
 We are a two-colour brand: orange and charcoal, on white. Three peach tints, taken from the logo
-leaf's own fade, warm it up. Use these colours and no others.
+leaf's own fade, warm it up. Use the ten colours below, and no others.
 
 ## Our colours
 
@@ -77,37 +77,38 @@ Hex #f6ccb6. RGB 246, 204, 182. The deepest tint, for shapes and thin lines. It 
 ## The logo's colours
 
 The logo files are drawn in these colours: the leaf's fade, from the top, and the near-black of the
-tree and the word ACCES.
+tree and the word ACCES. They're listed so you can match the logo files. They aren't in our Office
+theme or the Brand Center, which hold the ten colours above.
 
 ### Leaf fade 1
 
 ![Leaf fade 1 swatch](../assets/colours/leaf-fade-1.png)
 
-Hex #cf512f. The top colour of the leaf's fade.
+Hex #cf512f. RGB 207, 81, 47. The top colour of the leaf's fade.
 
 ### Leaf fade 2
 
 ![Leaf fade 2 swatch](../assets/colours/leaf-fade-2.png)
 
-Hex #d26037. The second colour of the leaf's fade.
+Hex #d26037. RGB 210, 96, 55. The second colour of the leaf's fade.
 
 ### Leaf fade 3
 
 ![Leaf fade 3 swatch](../assets/colours/leaf-fade-3.png)
 
-Hex #dc7e56. The third colour of the leaf's fade.
+Hex #dc7e56. RGB 220, 126, 86. The third colour of the leaf's fade.
 
 ### Leaf fade 4
 
 ![Leaf fade 4 swatch](../assets/colours/leaf-fade-4.png)
 
-Hex #e49470. The last colour of the leaf's fade, before it fades to transparent.
+Hex #e49470. RGB 228, 148, 112. The last colour of the leaf's fade, before it fades to transparent.
 
 ### Tree and wordmark
 
 ![Tree and wordmark swatch](../assets/colours/tree-and-wordmark.png)
 
-Hex #181617. The tree and the word ACCES: near-black.
+Hex #181617. RGB 24, 22, 23. The tree and the word ACCES: near-black.
 
 ## Three colour rules
 

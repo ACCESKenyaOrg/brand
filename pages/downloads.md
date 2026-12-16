@@ -25,7 +25,8 @@ The same files are in three libraries on the Brand Guide site in SharePoint:
 - [Logos](library:Logos): the logo pack, as folders and as one ZIP file.
 - [Templates](library:Templates): the PowerPoint template, the two letterheads, and the two email
   signatures in their own folder.
-- [Guide](library:Guide): this guide as a PDF and as a Word file.
+- [Guide](library:Guide): this guide as a PDF and as a Word file, and a colour-swatches folder with
+  the pictures the Colour page shows.
 
 Once our SharePoint administrator has set it up, the logos also appear under **Your organization**
 when you add a picture to a SharePoint page.

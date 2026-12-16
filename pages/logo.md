@@ -30,8 +30,8 @@ smaller than that.
 | 10 ACCES Foundation to the right | ACCES Foundation (legacy gifts) | acces-logo-foundation-horizontal | 170 px / 45 mm |
 
 The files column gives the start of each file's name. Each lockup comes as SVG, PDF and PNG: for
-example, acces-logo-stacked.svg, acces-logo-stacked.pdf and acces-logo-stacked-1024.png. Each PNG
-also comes on a white background, with -on-white at the end of its name: for example,
+example, acces-logo-stacked.svg, acces-logo-stacked.pdf and acces-logo-stacked-1024.png. Each
+lockup PNG also comes on a white background, with -on-white at the end of its name: for example,
 acces-logo-stacked-1024-on-white.png.
 
 ## When the space is too small
@@ -113,10 +113,10 @@ only, never recoloured.
   1024 px file suits most documents and pages. SVG stays sharp at any size in Microsoft 365. The
   PNGs are tagged 300 dpi, so in Word or PowerPoint the 1024 px file arrives about 87 mm (3.4 in)
   wide.
-- **PNG, transparent or on white:** every PNG comes both ways, in the same sizes. The transparent
-  one has no background, so it takes the white or Peach 50 ground behind it, and it stays the
-  first choice for documents. The on-white one has a plain white background: use it in apps that
-  show transparency as black, and wherever a solid ground is needed.
+- **PNG, transparent or on white:** every lockup PNG comes both ways, in the same sizes. The
+  transparent one has no background, so it takes the white or Peach 50 ground behind it, and it
+  stays the first choice for documents. The on-white one has a plain white background: use it in
+  apps that show transparency as black, and wherever a solid ground is needed.
 - **Print:** PDF. These are vector files in RGB. If a printer needs CMYK or EPS, ask us at
   <info@acceskenya.org>.
 - **Web:** SVG.

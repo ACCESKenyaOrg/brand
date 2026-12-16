@@ -37,7 +37,7 @@ be merged until they pass.
 | Folder | What's in it |
 | --- | --- |
 | `pages/` | The guide's eight pages, one Markdown file each. SharePoint shows them, and the PDF and the Word copy are made from them. |
-| `assets/logos/` | The logo pack: its folders, in `acces-logo-pack/`, and the same files as one ZIP, byte for byte as the designer made them, plus `png-on-white/`, each lockup PNG on a plain white background. |
+| `assets/logos/` | The logo pack: its folders, in `acces-logo-pack/`, and the same files as one ZIP. The designer's logo files are unchanged. We added `png-on-white/` (each lockup PNG on a plain white background) and two lines about it in the pack's own `README.md`, on 16 December 2026. |
 | `assets/colours/` | One small PNG swatch for each colour on the Colour page, named after it, such as `leaf-orange.png`. The Colour page shows them. |
 | `assets/microsoft-365/` | Microsoft 365's two top-bar logos. Never move them (section 9). |
 | `templates/` | The finished templates: the PowerPoint template, the two letterheads and the two email signatures, named as SharePoint shows them. |
@@ -177,11 +177,15 @@ and the problem (section 6).
   the pack's own. If a check fails, ask a developer. The email signatures are web pages: ask a
   developer to change them.
 
-- **The logo pack is the designer's.** Never edit a logo. The `png-on-white/` PNGs are the one
-  addition: each is its transparent twin in `png/` on a plain white background, made without
-  changing a colour. A new pack replaces `assets/logos/acces-logo-pack/` and
-  `assets/logos/acces-logo-pack.zip` together, with a `png-on-white/` file for every lockup PNG:
-  the checks compare the two, and look for each twin.
+- **The logo pack is the designer's.** Never edit a logo. The designer's logo files are unchanged.
+  On 16 December 2026 we added two things to the pack, in `acces-logo-pack/` and in the ZIP: the
+  `png-on-white/` folder, where each PNG is its transparent twin in `png/` on a plain white
+  background, made without changing a colour; and two lines about it in the pack's own `README.md`
+  (the "PNG on white" line under "Which format where", and the `png-on-white/` line under "What's
+  in the pack"). A new pack from the designer replaces `assets/logos/acces-logo-pack/` and
+  `assets/logos/acces-logo-pack.zip` together. It needs the on-white files and those two README
+  lines added back: a `png-on-white/` file for every lockup PNG. The checks compare the folder with
+  the ZIP, and look for each twin.
 
 - **The colour swatches follow the colours.** Each PNG in `assets/colours/` is its colour inside a
   thin Warm Slate border, made by `scripts/swatch.ts` from the hex codes in `scripts/brand.ts`. If
@@ -206,7 +210,7 @@ and whenever you select **Run workflow**. It has three jobs.
 
       | Library | Files |
       | --- | --- |
-      | Logos | `acces-logo-pack.zip`, and the pack's folders, in `acces-logo-pack/`: `svg/`, `pdf/`, `png/` (transparent), `png-on-white/` (the same PNGs on white) and `social/`, with the pack's README and contact sheet |
+      | Logos | `acces-logo-pack.zip`, and the pack's folders, in `acces-logo-pack/`: `svg/`, `pdf/`, `png/` (transparent), `png-on-white/` (the lockup PNGs on white) and `social/`, with the pack's README and contact sheet |
       | Templates | `ACCES presentation.potx`, `ACCES letterhead.dotx` and `ACCES Foundation letterhead.dotx`, and in `Email signatures/`, `ACCES email signature.html` and `ACCES Foundation email signature.html` |
       | Guide | `ACCES brand guide.pdf` and `ACCES brand guide.docx`, and in `colour-swatches/`, the PNG swatches the Colour page shows |
 
