@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACCES logo pack: contact sheet</title>
+<style>
+:root { --paper:#f5f4f1; --ink:#1f1d1c; --muted:#57524e; --line:#dcd8d1; --peach:#fdf1ea; --peach-line:#f4d9c9; --accent:#b4441e; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.5 system-ui,"Segoe UI",-apple-system,Roboto,Arial,sans-serif; }
+h1,h2,h3,p,figure { margin:0; }
+h1,h2,h3 { line-height:1.2; text-wrap:balance; }
+img { display:block; max-width:100%; height:auto; }
+code { font:0.875em/1.4 ui-monospace,Consolas,monospace; }
+.wrap { width:min(100% - 2.5rem, 76rem); margin-inline:auto; }
+.top { padding-block:3rem 0.5rem; }
+.top h1 { font-size:clamp(2rem,1.4rem + 2vw,2.75rem); font-weight:750; letter-spacing:-0.02em; }
+.top p { max-width:64ch; margin-top:0.6rem; color:var(--muted); font-size:1.125rem; }
+.group { margin-top:2.5rem; }
+.group > h2, .block > h2 { font-size:1.375rem; font-weight:700; }
+.row { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); align-items:start; gap:1rem; margin-top:0.75rem; }
+.row--even { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.card { padding:1rem 1.25rem 1rem; border:1px solid var(--line); border-radius:0.75rem; background:#fff; }
+.card h3 { font-size:1.0625rem; font-weight:700; }
+.n { color:var(--accent); }
+.use { margin-top:0.2rem; color:var(--muted); font-size:0.9375rem; }
+.grounds { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:0.75rem; }
+.grounds--stack { grid-template-columns:1fr; }
+.g { display:grid; place-items:center; min-height:100%; padding:1.75rem 1rem; border-radius:0.5rem; overflow-x:auto; }
+.g--white { background:#fff; border:1px solid var(--line); }
+.g--peach { background:var(--peach); border:1px solid var(--peach-line); }
+.meta { margin-top:0.6rem; font-size:0.875rem; color:var(--muted); }
+.meta code { color:var(--ink); }
+.block { margin-top:3rem; padding-top:2rem; border-top:1px solid var(--line); }
+.block > p { max-width:70ch; margin-top:0.4rem; color:var(--muted); }
+.icon-groups { display:flex; flex-wrap:wrap; align-items:flex-start; gap:1.5rem 2.5rem; margin-top:1.25rem; }
+.ig h3 { font-size:0.9375rem; font-weight:700; }
+.icons { display:flex; flex-wrap:wrap; align-items:flex-end; gap:1rem 1.5rem; margin-top:0.5rem; }
+.icons figure { display:grid; justify-items:center; gap:0.35rem; }
+.icons figcaption { font-size:0.8125rem; color:var(--muted); }
+.social img { border:1px solid var(--line); }
+.check { padding:1rem; border:1px solid var(--line); border-radius:0.5rem;
+  background:#fff conic-gradient(#ecebe8 25%, #fff 0 50%, #ecebe8 0 75%, #fff 0) 0 0 / 16px 16px; }
+.clear-wrap { margin-top:1rem; }
+.clear { display:block; width:min(100%, 34rem); height:auto; }
+.rules { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap:1rem; margin-top:1rem; }
+.rule { padding:1.1rem 1.25rem; border:1px solid var(--line); border-radius:0.75rem; background:#fff; }
+.rule h3 { font-size:1.0625rem; }
+.rule ul { margin:0.5rem 0 0; padding-left:1.1rem; }
+.rule li + li { margin-top:0.3rem; }
+.foot { margin-top:3rem; padding-block:1.5rem 2.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:0.875rem; }
+@media (max-width:56rem) { .row, .row--even { grid-template-columns:1fr; } }
+@media (max-width:40rem) {
+  .grounds { grid-template-columns:1fr; }
+  .wrap { width:min(100% - 1rem, 76rem); }
+  .card { padding:0.875rem 0.5rem; }
+  .card h3, .use, .meta { padding-inline:0.375rem; }
+  .g { padding:1.25rem 0.5rem; }
+}
+</style>
+</head>
+<body>
+<header class="top wrap">
+  <h1>ACCES logo pack</h1>
+  <p>Final logo files for ACCES and the ACCES Foundation, December 2026. Every lockup on white and on Peach 50, the light grounds it’s made for. The full guidance is in README.md.</p>
+</header>
+<main class="wrap">
+<section class="group" aria-labelledby="g0"><h2 id="g0">Everyday</h2><div class="row"><article class="card"><h3><span class="n">1</span> ACCES underneath</h3><p class="use">Everyday logo where the space is square or tall.</p><div class="grounds"><div class="g g--white" role="img" aria-label="Lockup 1 on white"><img src="svg/acces-logo-stacked.svg" width="170" height="160" style="min-width:60px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 1 on Peach 50"><img src="svg/acces-logo-stacked.svg" width="170" height="160" style="min-width:60px" alt=""></div></div><p class="meta"><code>acces-logo-stacked</code> · smallest 60&nbsp;px / 16&nbsp;mm</p></article><article class="card"><h3><span class="n">2</span> ACCES to the right</h3><p class="use">Everyday logo where the space is wide and short: website header, email signature, slides.</p><div class="grounds grounds--stack"><div class="g g--white" role="img" aria-label="Lockup 2 on white"><img src="svg/acces-logo-horizontal.svg" width="380" height="103" style="min-width:140px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 2 on Peach 50"><img src="svg/acces-logo-horizontal.svg" width="380" height="103" style="min-width:140px" alt=""></div></div><p class="meta"><code>acces-logo-horizontal</code> · smallest 140&nbsp;px / 37&nbsp;mm</p></article></div></section><section class="group" aria-labelledby="g1"><h2 id="g1">Formal name</h2><div class="row"><article class="card"><h3><span class="n">3</span> Full name underneath</h3><p class="use">Formal documents that need the legal name: certificates, letterhead, annual reports.</p><div class="grounds"><div class="g g--white" role="img" aria-label="Lockup 3 on white"><img src="svg/acces-logo-name-stacked.svg" width="190" height="169" style="min-width:150px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 3 on Peach 50"><img src="svg/acces-logo-name-stacked.svg" width="190" height="169" style="min-width:150px" alt=""></div></div><p class="meta"><code>acces-logo-name-stacked</code> · smallest 150&nbsp;px / 40&nbsp;mm</p></article><article class="card"><h3><span class="n">4</span> Full name to the right</h3><p class="use">The formal name in a wide space: letterhead, report covers, banners.</p><div class="grounds grounds--stack"><div class="g g--white" role="img" aria-label="Lockup 4 on white"><img src="svg/acces-logo-name-horizontal.svg" width="460" height="95" style="min-width:210px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 4 on Peach 50"><img src="svg/acces-logo-name-horizontal.svg" width="460" height="95" style="min-width:210px" alt=""></div></div><p class="meta"><code>acces-logo-name-horizontal</code> · smallest 210&nbsp;px / 56&nbsp;mm</p></article></div></section><section class="group" aria-labelledby="g2"><h2 id="g2">Anniversary and tagline</h2><div class="row"><article class="card"><h3><span class="n">5</span> ACCES est. 1993</h3><p class="use">Anniversary campaigns only.</p><div class="grounds"><div class="g g--white" role="img" aria-label="Lockup 5 on white"><img src="svg/acces-logo-est1993-stacked.svg" width="170" height="176" style="min-width:120px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 5 on Peach 50"><img src="svg/acces-logo-est1993-stacked.svg" width="170" height="176" style="min-width:120px" alt=""></div></div><p class="meta"><code>acces-logo-est1993-stacked</code> · smallest 120&nbsp;px / 32&nbsp;mm</p></article><article class="card"><h3><span class="n">6</span> ACCES and tagline</h3><p class="use">Campaign pieces with room for the tagline: banners, posters, report covers.</p><div class="grounds grounds--stack"><div class="g g--white" role="img" tabindex="0" aria-label="Lockup 6 on white"><img src="svg/acces-logo-tagline-horizontal.svg" width="420" height="126" style="min-width:330px" alt=""></div><div class="g g--peach" role="img" tabindex="0" aria-label="Lockup 6 on Peach 50"><img src="svg/acces-logo-tagline-horizontal.svg" width="420" height="126" style="min-width:330px" alt=""></div></div><p class="meta"><code>acces-logo-tagline-horizontal</code> · smallest 330&nbsp;px / 87&nbsp;mm</p></article></div></section><section class="group" aria-labelledby="g3"><h2 id="g3">ACCES Foundation</h2><div class="row"><article class="card"><h3><span class="n">9</span> ACCES Foundation underneath</h3><p class="use">The ACCES Foundation (legacy gifts), square or tall spaces.</p><div class="grounds"><div class="g g--white" role="img" aria-label="Lockup 9 on white"><img src="svg/acces-logo-foundation-stacked.svg" width="170" height="177" style="min-width:140px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 9 on Peach 50"><img src="svg/acces-logo-foundation-stacked.svg" width="170" height="177" style="min-width:140px" alt=""></div></div><p class="meta"><code>acces-logo-foundation-stacked</code> · smallest 140&nbsp;px / 37&nbsp;mm</p></article><article class="card"><h3><span class="n">10</span> ACCES Foundation to the right</h3><p class="use">The ACCES Foundation, wide spaces.</p><div class="grounds grounds--stack"><div class="g g--white" role="img" aria-label="Lockup 10 on white"><img src="svg/acces-logo-foundation-horizontal.svg" width="380" height="118" style="min-width:170px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 10 on Peach 50"><img src="svg/acces-logo-foundation-horizontal.svg" width="380" height="118" style="min-width:170px" alt=""></div></div><p class="meta"><code>acces-logo-foundation-horizontal</code> · smallest 170&nbsp;px / 45&nbsp;mm</p></article></div></section><section class="group" aria-labelledby="g4"><h2 id="g4">Marks</h2><div class="row row--even"><article class="card"><h3><span class="n">7</span> Faded leaf, no words</h3><p class="use">Square or tiny spaces where the name appears nearby: profile pictures, stamps, app tiles.</p><div class="grounds"><div class="g g--white" role="img" aria-label="Lockup 7 on white"><img src="svg/acces-logo-mark.svg" width="150" height="119" style="min-width:48px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 7 on Peach 50"><img src="svg/acces-logo-mark.svg" width="150" height="119" style="min-width:48px" alt=""></div></div><p class="meta"><code>acces-logo-mark</code> · smallest 48&nbsp;px / 13&nbsp;mm</p></article><article class="card"><h3><span class="n">8</span> Flat leaf, no words</h3><p class="use">Tiny icons only: favicons and browser tabs. Never the main logo.</p><div class="grounds"><div class="g g--white" role="img" aria-label="Lockup 8 on white"><img src="svg/acces-logo-mark-flat.svg" width="150" height="119" style="min-width:16px" alt=""></div><div class="g g--peach" role="img" aria-label="Lockup 8 on Peach 50"><img src="svg/acces-logo-mark-flat.svg" width="150" height="119" style="min-width:16px" alt=""></div></div><p class="meta"><code>acces-logo-mark-flat</code> · smallest 16&nbsp;px (screen icons only)</p></article></div></section>
+<section class="block" aria-labelledby="clear">
+  <h2 id="clear">Clear space</h2>
+  <p>On every side, at least one fifth of the leaf’s width. The peach square in the corner is that fifth.</p>
+  <div class="clear-wrap"><svg class="clear" viewBox="-149.98 -149.98 2459.36 886.06" width="420" role="img" aria-label="The horizontal logo inside a dashed clear-space boundary one fifth of the leaf’s width away on every side"><rect x="-147.98" y="-147.98" width="2455.36" height="882.06" fill="#fff" stroke="#b4441e" stroke-width="4" stroke-dasharray="14 10"/><rect x="-147.98" y="-147.98" width="147.98" height="147.98" fill="#fdf1ea" stroke="#f4d9c9" stroke-width="3"/><image href="svg/acces-logo-horizontal.svg" x="0" y="0" width="2159.4" height="586.1"/></svg></div>
+</section>
+<section class="block" aria-labelledby="icons">
+  <h2 id="icons">Squares, favicons and social</h2>
+  <p>Squares and favicons are shown at actual size; the 512 px squares are in the pack too. Squares are transparent (the checks show through). Favicons sit on a white rounded tile so the dark tree reads on any browser tab; the 180 px Apple touch icon is opaque white, and <code>svg/acces-logo-mark-flat-favicon.svg</code> is the same drawing for websites. Social squares are shown at a quarter of their 1080 px size.</p>
+  <div class="icon-groups">
+    <div class="ig"><h3>Faded leaf squares</h3><div class="check icons"><figure><img src="png/acces-logo-mark-square-64.png" width="64" height="64" alt="Faded leaf square, 64 px"><figcaption>64</figcaption></figure><figure><img src="png/acces-logo-mark-square-128.png" width="128" height="128" alt="Faded leaf square, 128 px"><figcaption>128</figcaption></figure><figure><img src="png/acces-logo-mark-square-256.png" width="256" height="256" alt="Faded leaf square, 256 px"><figcaption>256</figcaption></figure></div></div>
+    <div class="ig"><h3>Flat leaf squares</h3><div class="check icons"><figure><img src="png/acces-logo-mark-flat-square-64.png" width="64" height="64" alt="Flat leaf square, 64 px"><figcaption>64</figcaption></figure><figure><img src="png/acces-logo-mark-flat-square-128.png" width="128" height="128" alt="Flat leaf square, 128 px"><figcaption>128</figcaption></figure><figure><img src="png/acces-logo-mark-flat-square-256.png" width="256" height="256" alt="Flat leaf square, 256 px"><figcaption>256</figcaption></figure></div></div>
+    <div class="ig"><h3>Favicons (flat leaf)</h3><div class="icons"><figure><img src="png/acces-logo-mark-flat-favicon-16.png" width="16" height="16" alt="Favicon, 16 px"><figcaption>16</figcaption></figure><figure><img src="png/acces-logo-mark-flat-favicon-32.png" width="32" height="32" alt="Favicon, 32 px"><figcaption>32</figcaption></figure><figure><img src="png/acces-logo-mark-flat-favicon-48.png" width="48" height="48" alt="Favicon, 48 px"><figcaption>48</figcaption></figure><figure><img src="png/acces-logo-mark-flat-favicon-180.png" width="180" height="180" alt="Favicon, 180 px"><figcaption>180</figcaption></figure></div></div>
+    <div class="ig"><h3>Social profile squares</h3><div class="icons social"><figure><img src="social/acces-logo-social-white-1080.png" width="270" height="270" alt="Social profile square on White"><figcaption>White · 1080 × 1080</figcaption></figure><figure><img src="social/acces-logo-social-peach-1080.png" width="270" height="270" alt="Social profile square on Peach 50"><figcaption>Peach 50 · 1080 × 1080</figcaption></figure></div></div>
+  </div>
+</section>
+<section class="block" aria-labelledby="rules">
+  <h2 id="rules">Rules</h2>
+  <div class="rules">
+    <div class="rule"><h3>Grounds and colour</h3><ul>
+      <li>Light grounds only: white, Peach 50 (#fdf1ea), or a plain, light area of a photo.</li>
+      <li>Never on charcoal, dark colours or busy photos.</li>
+      <li>Tree and wordmark stay #181617; the leaf keeps its own fade (flat leaf: #da572b).</li></ul></div>
+    <div class="rule"><h3>Banned</h3><ul>
+      <li>White-tree, reversed (light on dark) and outline versions.</li>
+      <li>Stretching, rotating, cropping, re-spacing or retyping the words; shadows or glows.</li>
+      <li>“est. 1993” outside anniversary campaigns; the flat leaf beyond tiny icons and favicons.</li></ul></div>
+    <div class="rule"><h3>Which format where</h3><ul>
+      <li>Office and SharePoint: PNG (1024 for most uses) or SVG.</li>
+      <li>Print: PDF (vector, RGB).</li>
+      <li>Web: SVG.</li></ul></div>
+  </div>
+</section>
+</main>
+<footer class="foot wrap"><p>Words are set in Gelasio (SIL Open Font License) and converted to outlines; “ACCES” and “est. 1993” are traced from the original logo.</p></footer>
+</body>
+</html>

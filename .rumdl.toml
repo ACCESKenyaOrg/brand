@@ -1,5 +1,6 @@
 [global]
 include = ["README.md", "pages/*.md"]
+exclude = ["assets/**"]
 
 [MD013]
 line-length = 100
