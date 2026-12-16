@@ -1,0 +1,153 @@
+/*
+ * The pages' preview: how they read on the Brand Guide site in SharePoint, not in the PDF. SharePoint
+ * sets text in Segoe UI. Text is Brand Charcoal and links are Deep Leaf (Leaf Orange is too light
+ * for small text). Peach 200 is only for the hairlines, and Warm Slate for the page list.
+ */
+
+body {
+  margin: 0;
+  color: #414042;
+  background: #ffffff;
+  font:
+    400 1rem / 1.5 "Segoe UI",
+    "Segoe UI Web (West European)",
+    -apple-system,
+    BlinkMacSystemFont,
+    Roboto,
+    "Helvetica Neue",
+    sans-serif;
+}
+
+h1 {
+  margin: 2.5rem 0 1.5rem;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h4 {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1rem;
+}
+
+li {
+  margin: 0.25rem 0;
+}
+
+a {
+  color: #b4441e;
+}
+
+table {
+  width: 100%;
+  margin: 1rem 0 1.5rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #f6ccb6;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #fdf1ea;
+  font-weight: 600;
+}
+
+blockquote {
+  margin: 1rem 0;
+  padding: 0.25rem 1rem;
+  background: #fdf1ea;
+}
+
+blockquote p {
+  margin: 0.5rem 0;
+}
+
+figure {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+nav,
+main {
+  box-sizing: border-box;
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+nav {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #f6ccb6;
+}
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav a {
+  display: block;
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+  color: #5e4f49;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+nav a:hover {
+  color: #414042;
+}
+
+nav a[aria-current="page"] {
+  border-bottom-color: #da572b;
+  color: #414042;
+  font-weight: 600;
+}
+
+main {
+  padding-bottom: 4rem;
+}
+
+nav a:focus-visible,
+main a:focus-visible {
+  outline: 2px solid #414042;
+  outline-offset: 2px;
+}

@@ -1,5 +1,5 @@
-// `node scripts/build.ts`: turns the guide's pages into the PDF and the Word copy, and stages every
-// file of the brand kit in `dist/kit/`.
+// `node scripts/build.ts`: turns the guide's pages into the PDF and the Word copy, stages every
+// file of the brand kit in `dist/kit/`, and writes the pages' preview and SharePoint page models.
 
 import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
@@ -14,7 +14,7 @@ import {
   pdfFacts,
   pdfReferences,
   pictureSources,
-  pngSize,
+  pngInches,
   printHtml,
   type RenderedPage,
   sizeLogos,
@@ -22,6 +22,8 @@ import {
 } from "./guide.ts";
 import { KIT, known } from "./kit.ts";
 import { readPages, resolveRefs, toRefs } from "./pages.ts";
+import { previewFile, previewPage, previewPictures } from "./preview.ts";
+import { type PageModel, pageModel } from "./sharepoint.ts";
 import {
   type Environment,
   failureMessage,
@@ -82,7 +84,7 @@ function sourcePath(source: string, out: string): string {
 async function convertPages(
   tool: RunTool,
   out: string,
-): Promise<{ pages: RenderedPage[]; updated: string }> {
+): Promise<{ pages: RenderedPage[]; models: PageModel[]; updated: string }> {
   const sources = await readPages(join(REPOSITORY, "pages"));
   const set = known(
     sources.map((page) => page.slug),
@@ -90,21 +92,24 @@ async function convertPages(
   );
   const references = pdfReferences(out);
   const pages: RenderedPage[] = [];
+  const models: PageModel[] = [];
   for (const page of sources) {
     const { stdout } = await step(`Converting ${page.file}`, () =>
       tool("pandoc", pandocPageArgs(page.file, page.slug), { cwd: REPOSITORY }),
     );
+    const html = toRefs(stdout, page.file, set);
+    models.push(pageModel(page, html));
     pages.push({
       slug: page.slug,
       title: page.title,
       order: page.order,
-      html: resolveRefs(toRefs(stdout, page.file, set), references),
+      html: resolveRefs(html, references),
     });
   }
   const { stdout: date } = await step("Reading the commit's date", () =>
     tool("git", ["log", "-1", "--format=%cs"], { cwd: REPOSITORY }),
   );
-  return { pages, updated: formatUpdated(date.trim()) };
+  return { pages, models, updated: formatUpdated(date.trim()) };
 }
 
 /** The pages for the Word copy: lockups at their printed widths, any other picture too big for a Word page smaller. */
@@ -115,13 +120,46 @@ async function wordPages(pages: RenderedPage[], guide: string): Promise<Rendered
       const bytes = await onDisk("Reading a picture", () =>
         readFile(resolve(guide, decodeURIComponent(src))),
       );
-      sizes.set(src, pngSize(bytes));
+      sizes.set(src, pngInches(bytes));
     }
   }
   return pages.map((page) => ({
     ...page,
     html: fitPictures(sizeLogos(page.html, "word"), (src) => sizes.get(src)),
   }));
+}
+
+/** The preview: a page of HTML for each page, its stylesheet, and each picture the pages show. */
+async function writePreview(models: PageModel[], out: string): Promise<number> {
+  const preview = join(out, "preview");
+  const pictures = previewPictures(models);
+  await onDisk("Making the preview folder", async () => {
+    await rm(preview, { recursive: true, force: true });
+    await mkdir(join(preview, "images"), { recursive: true });
+  });
+  for (const model of models) {
+    await onDisk(`Writing the preview of ${model.slug}`, () =>
+      writeFile(join(preview, previewFile(model.slug)), previewPage(model, models)),
+    );
+  }
+  await onDisk("Copying preview.css", () =>
+    copyFile(join(REPOSITORY, "guide", "preview.css"), join(preview, "preview.css")),
+  );
+  for (const picture of pictures) {
+    await onDisk(`Copying ${picture.name}`, () =>
+      copyFile(join(REPOSITORY, ...picture.path.split("/")), join(preview, "images", picture.name)),
+    );
+  }
+  return pictures.length;
+}
+
+async function writePageModels(models: PageModel[], out: string): Promise<void> {
+  const folder = join(out, "sharepoint");
+  await onDisk("Writing the SharePoint page models", async () => {
+    await rm(folder, { recursive: true, force: true });
+    await mkdir(folder, { recursive: true });
+    await writeFile(join(folder, "pages.json"), `${JSON.stringify(models, null, 2)}\n`);
+  });
 }
 
 export async function runBuild(_env: Environment, deps: BuildDeps): Promise<void> {
@@ -132,7 +170,7 @@ export async function runBuild(_env: Environment, deps: BuildDeps): Promise<void
   const wordPath = join(guide, "word.html");
   const docxPath = join(guide, DOCX_NAME);
 
-  const { pages, updated } = await convertPages(tool, out);
+  const { pages, models, updated } = await convertPages(tool, out);
   log(`Converted ${plural(pages.length, "page")} with pandoc`);
   log(`Cover date: ${updated}`);
 
@@ -206,6 +244,13 @@ export async function runBuild(_env: Environment, deps: BuildDeps): Promise<void
   for (const file of KIT) {
     log(`  kit/${file.release}`);
   }
+
+  const pictures = await writePreview(models, out);
+  log(
+    `Preview: preview/${previewFile("home")} and ${plural(models.length - 1, "more page")}, ${plural(pictures, "picture")}`,
+  );
+  await writePageModels(models, out);
+  log(`Page models: sharepoint/pages.json, ${plural(models.length, "model")}`);
 }
 
 if (import.meta.main) {

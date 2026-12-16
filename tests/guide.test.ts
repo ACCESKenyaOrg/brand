@@ -14,7 +14,7 @@ import {
   pdfFacts,
   pdfReferences,
   pictureSources,
-  pngSize,
+  pngInches,
   printHtml,
   type RenderedPage,
   sizeLogos,
@@ -250,10 +250,10 @@ test("pandoc makes the page HTML and the Word copy with the guide's styles and c
 });
 
 test("reads a PNG's size in inches from its pixels and dpi, or 96 dpi without one", () => {
-  assert.deepEqual(pngSize(png(1024, 300, 300)), { width: 1024 / 300, height: 1 });
-  assert.deepEqual(pngSize(png(960, 480)), { width: 10, height: 5 });
+  assert.deepEqual(pngInches(png(1024, 300, 300)), { width: 1024 / 300, height: 1 });
+  assert.deepEqual(pngInches(png(960, 480)), { width: 10, height: 5 });
   assert.equal(
-    pngSize(new TextEncoder().encode("<svg></svg> and more text, not a PNG")),
+    pngInches(new TextEncoder().encode("<svg></svg> and more text, not a PNG")),
     undefined,
   );
 });

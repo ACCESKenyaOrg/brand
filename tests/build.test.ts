@@ -14,6 +14,7 @@ import {
 } from "../scripts/guide.ts";
 import { KIT, releaseUrl } from "../scripts/kit.ts";
 import { readPages } from "../scripts/pages.ts";
+import type { PageModel } from "../scripts/sharepoint.ts";
 import { REPOSITORY, type RunTool, ToolError, type ToolName } from "../scripts/tools.ts";
 
 const SCRATCH = join(REPOSITORY, "dist", "build-test");
@@ -167,7 +168,7 @@ test("the build converts each page, prints the PDF, makes the Word copy and stag
     await readFile(join(REPOSITORY, LOGO_ZIP)),
   );
 
-  assert.deepEqual(await readdir(out), ["guide", "kit"]);
+  assert.deepEqual(await readdir(out), ["guide", "kit", "preview", "sharepoint"]);
   assert.equal(lines.length > 0, true);
   assert.ok(
     lines.some((line) => /^PDF: .*, 10 pages, [\d,]+ bytes$/.test(line)),
@@ -178,6 +179,68 @@ test("the build converts each page, prints the PDF, makes the Word copy and stag
     lines.join("\n"),
   );
   assert.ok(lines.includes("Kit: 8 files"), lines.join("\n"));
+});
+
+test("the build writes the preview and the page models", async () => {
+  const { out, lines } = await build();
+  const sources = await readPages(join(REPOSITORY, "pages"));
+  const preview = join(out, "preview");
+  const fileOf = (slug: string) => (slug === "home" ? "index.html" : `${slug}.html`);
+
+  assert.deepEqual(
+    (await readdir(preview)).sort(),
+    ["images", "preview.css", ...sources.map((source) => fileOf(source.slug))].sort(),
+  );
+  assert.equal(
+    await readFile(join(preview, "preview.css"), "utf8"),
+    await readFile(join(REPOSITORY, "guide", "preview.css"), "utf8"),
+  );
+  const pictures = [LOGO_PNG, STACKED_PNG, `${LOGO_PACK}/contact-sheet.png`];
+  assert.deepEqual(
+    (await readdir(join(preview, "images"))).sort(),
+    pictures.map((path) => path.split("/").at(-1) ?? "").sort(),
+  );
+  for (const path of pictures) {
+    assert.deepEqual(
+      await readFile(join(preview, "images", path.split("/").at(-1) ?? "")),
+      await readFile(join(REPOSITORY, path)),
+    );
+  }
+
+  const home = await readFile(join(preview, "index.html"), "utf8");
+  assert.ok(
+    home.includes('<img src="images/acces-logo-horizontal-1024.png" alt="The ACCES logo">'),
+  );
+  assert.ok(home.includes('href="downloads.html"'));
+  assert.ok(home.includes(`href="${releaseUrl("ACCES-brand-guide.pdf")}"`));
+  assert.ok(home.includes('href="https://github.com/ACCESKenyaOrg/brand/releases/latest"'));
+  assert.ok(!home.includes("brand:"));
+  const logo = await readFile(join(preview, "logo.html"), "utf8");
+  assert.ok(logo.includes('<img src="images/contact-sheet.png" alt="Contact sheet">'));
+
+  const json = await readFile(join(out, "sharepoint", "pages.json"), "utf8");
+  const models: PageModel[] = JSON.parse(json);
+  assert.deepEqual(
+    models.map((model) => [model.slug, model.name, model.title, model.order]),
+    sources.map((source) => [source.slug, `brand-${source.slug}.aspx`, source.title, source.order]),
+  );
+  assert.deepEqual(models[0]?.blocks, [
+    { kind: "image", path: LOGO_PNG, alt: "The ACCES logo" },
+    {
+      kind: "text",
+      html: `<p>See <a href="brand:page:downloads">Downloads</a>, <a href="brand:kit:ACCES-brand-guide.pdf">the PDF</a> and the <a href="brand:library:Guide">Guide library</a>.</p>`,
+    },
+  ]);
+  assert.deepEqual(models[1]?.blocks[0], {
+    kind: "image",
+    path: `${LOGO_PACK}/contact-sheet.png`,
+    alt: "Contact sheet",
+  });
+  assert.ok(
+    lines.includes("Preview: preview/index.html and 7 more pages, 3 pictures"),
+    lines.join("\n"),
+  );
+  assert.ok(lines.includes("Page models: sharepoint/pages.json, 8 models"), lines.join("\n"));
 });
 
 test("a PDF without the brand fonts fails the build", async () => {

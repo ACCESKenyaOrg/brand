@@ -5,6 +5,7 @@ import { isAbsolute, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { LIBRARIES, releaseUrl, repoUrl } from "./kit.ts";
 import type { BrandRef } from "./pages.ts";
+import { pngHeader } from "./png.ts";
 import { REPOSITORY } from "./tools.ts";
 
 export interface RenderedPage {
@@ -32,7 +33,7 @@ const MONTHS = [
   "December",
 ];
 
-function escapeHtml(text: string): string {
+export function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -138,11 +139,6 @@ ${body}
 
 /** The largest a picture may be in the Word copy, in inches: the page's text area, less room for a heading. */
 const WORD_PICTURE_BOX = { width: 6.5, height: 8 };
-// A PNG's signature, then the four letters of its chunks' names, as numbers.
-const PNG_SIGNATURE = [0x89504e47, 0x0d0a1a0a];
-const IHDR = 0x49484452;
-const PHYS = 0x70485973;
-const IDAT = 0x49444154;
 
 export interface PictureSize {
   width: number;
@@ -150,34 +146,9 @@ export interface PictureSize {
 }
 
 /** The size of a PNG in inches, as pandoc reads it: its pixels over its dpi, or over 96 if it has none. */
-export function pngSize(bytes: Uint8Array): PictureSize | undefined {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  if (
-    bytes.length < 24 ||
-    view.getUint32(0) !== PNG_SIGNATURE[0] ||
-    view.getUint32(4) !== PNG_SIGNATURE[1] ||
-    view.getUint32(12) !== IHDR
-  ) {
-    return undefined;
-  }
-  let dpiX = 96;
-  let dpiY = 96;
-  for (let offset = 8; offset + 12 <= bytes.length; ) {
-    const length = view.getUint32(offset);
-    const type = view.getUint32(offset + 4);
-    if (type === PHYS && length === 9 && view.getUint8(offset + 16) === 1) {
-      const x = Math.round(view.getUint32(offset + 8) * 0.0254);
-      const y = Math.round(view.getUint32(offset + 12) * 0.0254);
-      if (x > 0 && y > 0) {
-        [dpiX, dpiY] = [x, y];
-      }
-    }
-    if (type === IDAT) {
-      break;
-    }
-    offset += 12 + length;
-  }
-  return { width: view.getUint32(16) / dpiX, height: view.getUint32(20) / dpiY };
+export function pngInches(bytes: Uint8Array): PictureSize | undefined {
+  const header = pngHeader(bytes);
+  return header && { width: header.width / header.dpiX, height: header.height / header.dpiY };
 }
 
 const PICTURE = /<img\s([^>]*?)\s*\/?>/gi;
