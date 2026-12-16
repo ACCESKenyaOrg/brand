@@ -64,6 +64,6 @@ from the pack. Don't use Gelasio for anything else.
 
 For everyday emails in Outlook, use Aptos, Outlook's default font.
 
-For email signatures and newsletters, use fonts that every email program has, in this order:
-Segoe UI, Arial, Helvetica, then any sans-serif. Never embed a font in an email or load one from
-the web.
+For email signatures and newsletters, use fonts most computers and phones have, in this order:
+Segoe UI, Arial, Helvetica, then any sans-serif. If the first is missing, the next one is used.
+Never embed a font in an email or load one from the web.

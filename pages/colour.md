@@ -97,11 +97,11 @@ Deep Leaf.
 
 ## In SharePoint: the Brand Center
 
-On the Brand Guide site, SharePoint's Brand Center holds our ten colours under the same names as
-above: Leaf Orange, Deep Leaf, Soft Leaf, Brand Charcoal, Charcoal Pressed, Warm Slate, Paper,
-Peach 50, Peach 100 and Peach 200.
+Once our SharePoint administrator has set it up, the Brand Center on the Brand Guide site holds our
+ten colours under the same names as above: Leaf Orange, Deep Leaf, Soft Leaf, Brand Charcoal,
+Charcoal Pressed, Warm Slate, Paper, Peach 50, Peach 100 and Peach 200.
 
-Its site theme is named ACCES. It pairs each background with an accent:
+It will also hold a site theme named ACCES, which pairs each background with an accent:
 
 - Paper with Deep Leaf;
 - Peach 50 with Deep Leaf;
