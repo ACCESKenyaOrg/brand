@@ -29,7 +29,8 @@ private ever goes in it:
 - no person's name in a template's document properties: their author is `ACCES`.
 
 The checks on every pull request (section 3) refuse any other email address, phone number or ID they
-find in a page, this README, the code or a template.
+find in a page, this README, the code or a template. Once B4, step 4 is done, a pull request can't
+be merged until they pass.
 
 ## 2. Where things are
 
@@ -155,12 +156,20 @@ and the problem (section 6).
 
 ### Templates and logos
 
-- **Templates are finished files: replace them whole.** To change one:
+- **Templates are finished files: replace them whole.** Replacing one needs a developer as well as
+  you. When you save a file, Office writes your name into its properties, as **Last Modified By**
+  (**File → Info**), and gives you no way to set it back to `ACCES`. This repository is public, so
+  the checks refuse a template that names a person: a developer must clear its properties before it
+  goes in. To change one:
   1. Change it in PowerPoint or Word, and save it in the same format (`.potx` or `.dotx`), with the
      same name.
-  2. On GitHub, open `templates/`, then select **Add file → Upload files**, and add it.
-  3. Select **Create a new branch for this commit and start a pull request**, then **Propose
+  2. Give it to a developer, who sets its author back to `ACCES` and clears **Last Modified By**.
+     Don't open and save the file they give back, or your name goes back in.
+  3. On GitHub, open `templates/`, then select **Add file → Upload files**, and add the file the
+     developer gave back.
+  4. Select **Create a new branch for this commit and start a pull request**, then **Propose
      changes**.
+  5. Select **Create pull request**.
 
   The checks test it: its author must be `ACCES`, with no other person and no company in its
   properties (**File → Info**); it uses only Segoe UI and Aptos, and embeds no font; its logos are
@@ -221,12 +230,13 @@ request can't reach SharePoint or the Release.
 
 ## 5. The owner's steps
 
-> **Still to do: B4, step 1, part 4.** It makes a pull request from someone outside ACCESKenyaOrg
-> wait for your approval before its checks run. Everything else in B1–B4 was done on 2026-12-15.
-> While you're on that page, check part 2 too: if it lists the actions allowed, the list must
-> include `actions/download-artifact@*`.
+> **Still to do: B4, step 1, part 4, and B4, step 4.** Part 4 makes a pull request from someone
+> outside ACCESKenyaOrg wait for your approval before its checks run. While you're on that page,
+> check part 2 too: if it lists the actions allowed, the list must include
+> `actions/download-artifact@*`. Step 4 stops anyone merging a pull request into `main` before its
+> checks pass. Everything else in B1–B4 was done on 2026-12-15.
 
-B1–B4 come before the first publish, about 30 minutes in all. They're written in full, for the
+B1–B4 come before the first publish, about 35 minutes in all. They're written in full, for the
 record and in case one must be done again. B5–B8 come after the first publish, about 30 minutes in
 all. The headings say when, and about how long. Where there's a check, "Expected:" says what you
 should see.
@@ -262,7 +272,7 @@ To remove one:
 1. Select the bin (delete) beside it.
 2. Confirm.
 
-### Before the first publish (about 30 minutes)
+### Before the first publish (about 35 minutes)
 
 #### B1. Check the site (about 5 minutes)
 
@@ -445,9 +455,9 @@ The role is `write` because the publisher uploads files and makes pages. **Never
 publisher puts only the files on the site, and that's the plan. The publisher never deletes
 anything.
 
-#### B4. GitHub: Actions, the Microsoft values and the alerts (about 5 minutes)
+#### B4. GitHub: Actions, the Microsoft values, the alerts and `main` (about 10 minutes)
 
-Done on 2026-12-15, except step 1, part 4, which is still to do.
+Done on 2026-12-15, except step 1, part 4, and step 4, which are still to do.
 
 1. Set up Actions:
    1. Open <https://github.com/ACCESKenyaOrg/brand/settings/actions> (on the repository,
@@ -480,6 +490,26 @@ Done on 2026-12-15, except step 1, part 4, which is still to do.
 
    This is a setting of your GitHub account, so if you set it for the website, it's already on.
    GitHub emails whoever started the run: for a merge, whoever merged it.
+
+4. **Still to do:** protect `main`, so nothing is merged into it until its checks pass. Do this once
+   the guide is on `main`: from then on, nothing reaches `main` but a pull request.
+   1. Open <https://github.com/ACCESKenyaOrg/brand/settings/rules> (on the repository, **Settings →
+      Rules → Rulesets**).
+   2. Select **New ruleset**, then **New branch ruleset**.
+   3. In **Ruleset Name**, type `Protect main`.
+   4. Change **Enforcement status** from **Disabled** to **Active**.
+   5. Leave **Bypass list** empty, so the rules hold for you too.
+   6. Under **Target branches**, select **Add target**, then **Include default branch**.
+   7. Under **Branch rules**, keep **Restrict deletions** and **Block force pushes** ticked.
+   8. Tick **Require a pull request before merging**, and set **Required approvals** to **0**. You
+      open and merge your own pull requests, and GitHub doesn't let you approve your own.
+   9. Tick **Require status checks to pass**. Select **Add checks**, type `Verify`, and select it
+      (or the **+** beside the box): it's the **Checks** workflow's job. Don't add **Build the guide
+      and the kit**: it runs only when a pull request changes what it builds, so a pull request
+      that changes only this README would wait for it forever.
+   10. Select **Create**.
+   11. Expected: **Rulesets** lists `Protect main` as **Active**. On the next pull request,
+       **Merge pull request** stays grey until **Checks / Verify** has a green tick.
 
 **Why the secrets are safe in a public repository:** GitHub never gives a repository's secrets to a
 pull request from a fork, and the publisher's credential (B2, step 6) accepts a run on `main` in
@@ -732,7 +762,7 @@ GitHub emails you when a run fails (B4, step 3).
 
 | The run shows | What it means | What to do |
 | --- | --- | --- |
-| `Microsoft sign-in: HTTP 400` naming `AADSTS70021` | Microsoft found no federated credential for this run: its subject doesn't match. Either the run wasn't on `main`, or the credential names another organization, repository, ID or branch. | Run it from **Branch: main**. If it was, check the credential (B2, step 6): its subject must read `repo:ACCESKenyaOrg@365297173/brand@1498590631:ref:refs/heads/main`. If the organization or repository has been renamed, put the new name in the credential: the IDs stay. |
+| `Microsoft sign-in: HTTP 400` naming `AADSTS70021`, `AADSTS700211`, `AADSTS700212` or `AADSTS700213` | Microsoft found no federated credential that matches this run (`700213`: its subject; `700211`: its issuer; `700212`: its audience). Either the run wasn't on `main`, or the credential names another organization, repository, ID or branch. | Run it from **Branch: main**. If it was, check the credential (B2, step 6): its subject must read `repo:ACCESKenyaOrg@365297173/brand@1498590631:ref:refs/heads/main`. If the organization or repository has been renamed, put the new name in the credential: the IDs stay. |
 | `Microsoft sign-in: HTTP …` naming `AADSTS700016` or `AADSTS90002` | No such app in that directory (`700016`), or no such directory (`90002`). | Check `AZURE_CLIENT_ID` and `AZURE_TENANT_ID` against the app's **Overview** (B2, step 4), and replace the wrong one (B4, step 2). |
 | `GitHub's token: HTTP …` | GitHub didn't give the job its token for Microsoft. | Run it again later. If it keeps failing, tell the agent. |
 | `Missing AZURE_TENANT_ID: a repository secret, in the step's env`, or the same for `AZURE_CLIENT_ID` | The secret is missing or empty. | Add it (B4, step 2). |
