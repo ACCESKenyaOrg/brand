@@ -18,7 +18,8 @@ and the publisher's own messages name them the same way.
 - **For everyone else** (designers, printers, our partners in Kakamega): the public brand kit,
   <https://github.com/ACCESKenyaOrg/brand/releases/latest>. It has the guide as a PDF and a Word
   file, the logo pack and the templates. Anyone can open it, with no account. It doesn't have the
-  Canva kits: they're only on the Brand Guide site.
+  Canva kits: they're in the Canva kits library on the Brand Guide site (and, as files, in this
+  repository: see below).
 
 **This repository is public.** Anyone can read every file in it, and all its history. So nothing
 private ever goes in it:
@@ -585,14 +586,25 @@ stranger's pull request wait for you before it runs at all.
    anything on the site.
    1. On the site, select the gear (**Settings**), then **Site contents**. Note which of `Logos`,
       `Templates`, `Guide` and `Canva kits` are missing.
-   2. For each one that's missing:
+   2. For each of `Logos`, `Templates` and `Guide` that's missing, make it by hand:
       1. Select **+ New**, then **Document library**, then **Blank library**.
-      2. In **Name**, type its name exactly: `Logos`, `Templates`, `Guide` or `Canva kits`.
+      2. In **Name**, type its name exactly: `Logos`, `Templates` or `Guide`.
       3. Leave **Description** empty, and select **Create**.
       4. Put nothing in it.
-   3. Run the publish again: on **Publish the brand guide** (part 1), select **Run workflow**, keep
+   3. If `Canva kits` is missing, don't make a new one yet. A new library has a new address, which
+      breaks every link you've already sent to volunteers. Try these, in this order:
+      1. **If it was renamed,** it's in **Site contents** under another name. Open it, select the
+         gear (**Settings**), then **Library settings**, then **List name, description and
+         navigation**. In **Name**, type `Canva kits` exactly, and select **Save**.
+      2. **If it was deleted,** restore it: in **Site contents**, select **Recycle bin**, tick
+         `Canva kits`, and select **Restore**. Its files, its marker and your links come back.
+      3. **Only if neither works,** make it by hand, as in part 2 with the name `Canva kits`. Then
+         send volunteers the new links. If its address isn't
+         `https://acceskenya.sharepoint.com/sites/BrandGuide/Canva%20kits`, tell a developer: the
+         guide's link to it uses that address (`SITE_ADDRESS` in `scripts/kit.ts`).
+   4. Run the publish again: on **Publish the brand guide** (part 1), select **Run workflow**, keep
       **Branch: main**, and select **Run workflow**.
-   4. Expected: a green run, with "already there" beside each library you made.
+   5. Expected: a green run, with "already there" beside each library you made or put back.
 
 5. **If the pages were refused:** the run is green, but the summary ends
    `SharePoint pages: refused (HTTP 403 …). Microsoft doesn't let Sites.Selected with write make
@@ -800,7 +812,7 @@ GitHub emails you when a run fails (B4, step 3).
 | `open site: HTTP 404` | There's no site at `SHAREPOINT_SITE_URL`. | Check the variable (B4, step 2): it must be `https://acceskenya.sharepoint.com/sites/BrandGuide`. |
 | `open site`, `list libraries`, `check …`, `create folder …` or `upload …`, with `HTTP 401` or `HTTP 403` (often `accessDenied`) | Microsoft signed the app in, but it can't reach the site: the site's grant may be gone, or `Sites.Selected` may have lost its admin consent. | Check the grant: sign in to Graph Explorer and consent again (B3, steps 1–2), find the site's ID (B3, step 3), and run **GET** on the address from B3, step 4, part 2, expecting what B3, step 5 expects; then remove the consent (B3, steps 6–7). Make the grant again (B3) only if it's gone. Check that **API permissions** shows "Granted for …" (B2, step 5). If both are right, tell the agent the line. Never grant more than `write`. |
 | `SharePoint refused to create the library "…" (HTTP 403 …). Make it by hand (README, B5), then run again.` | The app may write on the site, but not make a library there. | Make that library, and any other that's missing, by hand (B5, part 4). Then run it again. |
-| `The library "Canva kits" isn't on the site. Make it by hand (README, B5), then run again.` | The publisher never makes `Canva kits`: the owner makes it by hand. It's gone, or renamed. The run stopped before it changed anything. | Make the library by hand, with exactly that name (B5, part 4). Then run it again. |
+| `The library "Canva kits" isn't on the site. Make it by hand (README, B5), then run again.` | The publisher never makes `Canva kits`: the owner made it by hand. It has been renamed or deleted. The run stopped before it changed anything. | Don't make a new one yet: its address would change, and every link already sent to volunteers would break. If it was renamed, rename it back to exactly `Canva kits`. If it was deleted, restore it from **Site contents**, then **Recycle bin**: its files, its marker and the links come back (B5, part 4, has the steps). Only if neither works, make it by hand (B5, part 4), send volunteers the new links, and tell a developer if its address isn't `https://acceskenya.sharepoint.com/sites/BrandGuide/Canva%20kits`: the guide's link uses it. Then run it again. |
 | `The library "…" holds files the publisher didn't put there, so it won't touch it.` | A library of that name holds files, but not the publisher's mark, `_published-from-github.txt`. | Delete nothing. If the mark was deleted from the publisher's own library, restore it: on the site, select **Settings**, then **Site contents**, then **Recycle bin**; tick `_published-from-github.txt` and select **Restore**. Then run it again. If the library is someone else's, tell the agent. |
 | `A page named brand-….aspx exists that the publisher didn't make: rename or delete it by hand, then run again.` | A page of that name is in **Site Pages**, without the publisher's mark in its description. | Open it. If it's someone else's page, rename it (**Site Pages**, **⋯**, **Rename**). If it's an old copy of the publisher's page whose description was changed by hand, delete it (**⋯**, **Delete**). Then run it again. If it was `brand-home.aspx`, do B6 again afterwards. |
 | `SharePoint pages: refused (HTTP 403 …). … See README, B5.`, in a green run | Microsoft doesn't let the app make pages with `Sites.Selected` and `write`. Every file was published. | Not a failure. The first time, do B5, part 5. Never grant more permission. |

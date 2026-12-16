@@ -3,5 +3,5 @@ assets/** -text
 templates/** -text
 guide/fonts/** -text
 guide/reference.docx -text
-# GitHub's "Source code" archives of a Release leave the Canva kits out: they're only on the site.
+# GitHub's "Source code" archives of a Release leave the Canva kits out: they aren't in the brand kit.
 assets/canva-kits/** export-ignore

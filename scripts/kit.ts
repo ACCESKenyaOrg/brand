@@ -10,7 +10,8 @@ export type Library = "Logos" | "Templates" | "Guide" | "Canva kits";
 export interface KitFile {
   /** The file's name in the GitHub Release: no spaces. */
   release: string;
-  library: Library;
+  /** Never `Canva kits`: those files go only to their own library, not into the Release kit. */
+  library: Exclude<Library, "Canva kits">;
   /** The file's path in its library, as SharePoint shows it. */
   path: string;
   /** The file's path in the repository, or under `dist/` for the two files the build makes. */
