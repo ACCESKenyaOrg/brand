@@ -29,7 +29,14 @@ export interface OfficeFacts {
   thumbnail: string;
   /** Every `a:t` and `w:t`, one per line. */
   text: string;
-  properties: { creator: string; lastModifiedBy: string };
+  /** `docProps/core.xml`'s author and last editor; `docProps/app.xml`'s company, manager, template. */
+  properties: {
+    creator: string;
+    lastModifiedBy: string;
+    company: string;
+    manager: string;
+    template: string;
+  };
   /** `p:sldSz` cx/cy in EMU, or `w:pgSz` w/h in twentieths of a point. */
   pageSize: { width: number; height: number };
   /** The slide layouts' names, in the slide masters' order (PowerPoint only). */
@@ -243,6 +250,7 @@ export function inspectOffice(bytes: Uint8Array): OfficeFacts {
   const slideSize = tags(mainXml, "p:sldSz")[0];
   const pageSize = tags(mainXml, "w:pgSz").at(-1);
   const core = pkg.part("docProps/core.xml");
+  const app = pkg.part("docProps/app.xml");
   const parts = [...pkg.xml].map(([name, text]) => ({ name, text }));
 
   return {
@@ -266,6 +274,9 @@ export function inspectOffice(bytes: Uint8Array): OfficeFacts {
     properties: {
       creator: contents(core, "dc:creator")[0] ?? "",
       lastModifiedBy: contents(core, "cp:lastModifiedBy")[0] ?? "",
+      company: contents(app, "Company")[0] ?? "",
+      manager: contents(app, "Manager")[0] ?? "",
+      template: contents(app, "Template")[0] ?? "",
     },
     pageSize:
       slideSize === undefined
