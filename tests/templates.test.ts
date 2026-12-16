@@ -46,7 +46,7 @@ const SIGNATURES: readonly {
     avoid: [CHARITY.society, "African Canadian"],
   },
 ];
-const EMAIL_FONTS = ["Segoe UI", "Arial", "Helvetica", "sans-serif"];
+const EMAIL_FONTS = ["Aptos", "Segoe UI", "Arial", "Helvetica", "sans-serif"];
 const EMAIL_COLOURS = ["#414042", "#5e4f49", "#b4441e", "#ffffff"];
 const readSignature = (file: string) => readFile(file, "utf8");
 
@@ -475,6 +475,27 @@ test("each signature uses only email-safe fonts and brand colours", async () => 
       [],
       file,
     );
+  }
+});
+
+test("each signature's fonts start with Aptos, or Segoe UI for the name line, then fall back", async () => {
+  const fontLists = (html: string) =>
+    [...html.matchAll(/font-family\s*:\s*([^;"]+)/gi)].map(([, list]) =>
+      (list ?? "").split(",").map((font) => font.trim()),
+    );
+  for (const { file } of SIGNATURES) {
+    const html = await readSignature(file);
+    const nameLine = html.match(/<td\b[^>]*>Your name<\/td>/)?.[0] ?? "";
+    assert.deepEqual(
+      fontLists(nameLine),
+      [["'Segoe UI'", "Arial", "Helvetica", "sans-serif"]],
+      `${file}: the name line`,
+    );
+    const others = fontLists(html.replace(nameLine, ""));
+    assert.ok(others.length > 0, file);
+    for (const list of others) {
+      assert.deepEqual(list, ["Aptos", "Arial", "Helvetica", "sans-serif"], file);
+    }
   }
 });
 

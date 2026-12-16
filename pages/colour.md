@@ -68,8 +68,8 @@ These pairs pass the WCAG contrast check (level AA). Large text means 24 px (18 
 | Leaf Orange on Peach 200 | 2.65:1 | Never text |
 | Brand Charcoal on Peach 200 | 6.99:1 | Never: Peach 200 never holds text |
 
-The logo's own colours (its leaf's fade and its near-black tree) belong to the logo alone. Don't
-use them for text or shapes. See [Logo](logo.md).
+The logo has colours of its own: the fade of its leaf and the near-black of its tree. They are on
+the [Logo](logo.md) page.
 
 ## In Office: the ACCES theme
 

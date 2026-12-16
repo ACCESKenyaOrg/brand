@@ -35,6 +35,9 @@ Use Canadian spelling: colour, centre, honour, cheque.
 
 When you need to tell the two charities apart, call them "the Society" and "the Foundation".
 
+Say "ACCES Kenya" only when you mean our website, acceskenya.org. It is never our name: don't use
+it for the organization, the Society or the Foundation.
+
 ## Legacy gifts and the ACCES Foundation
 
 A legacy gift is a donation that someone leaves us in their estate planning, for when they pass
@@ -90,7 +93,9 @@ We don't have a newsletter template. When you make a newsletter, for example in 
   size.
 - **Links:** Deep Leaf (#b4441e).
 - **Text:** Brand Charcoal (#414042) on white.
-- **Fonts:** email-safe fonts only: Segoe UI, Arial, Helvetica, then any sans-serif.
+- **Fonts:** Aptos for text and Segoe UI for headings, never embedded. Arial, Helvetica and then
+  any sans-serif are fallbacks, for readers whose computer or phone doesn't have the first two.
+  If your newsletter tool lets you list fonts, use that order. See [Type](type.md).
 - **Voice:** as on this page. Put the 100% promise beside every ask for a gift.
 - **Photos:** follow [Photos](photos.md). Every photo needs alt text.
 

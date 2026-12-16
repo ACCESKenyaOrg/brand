@@ -24,7 +24,9 @@ Never stretch a photo, and never enlarge a small photo past its own size.
 
 ## No text on photos
 
-Don't put words on a photo. Put them beside the photo, or on a white or Peach 50 panel next to it.
+Don't put words on a photo. Text sits on a white panel or tab docked against the photo, never on
+the photo. A docked panel is a white box that sits against the edge of the photo, as on our
+website's home page.
 
 ## The logo on a photo
 

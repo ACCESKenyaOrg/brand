@@ -3,8 +3,8 @@ title: Type
 order: 4
 ---
 
-We use two pairs of fonts: one for Office files, and one for the website and designed pieces.
-Emails use fonts that every computer has.
+We use two pairs of fonts: Segoe UI and Aptos for Office files and email, and Bricolage Grotesque
+and Figtree for the website and designed pieces.
 
 ## In Office: Segoe UI and Aptos
 
@@ -60,10 +60,15 @@ In the logo pack, all these words are already outlines: they're drawn as shapes,
 fonts to use the logo. Never retype the logo's words, in Gelasio or in any other font: use a file
 from the pack. Don't use Gelasio for anything else.
 
-## In email: email-safe fonts
+## In email: Aptos and Segoe UI
 
-For everyday emails in Outlook, use Aptos, Outlook's default font.
+In email, use the same pair as in Office: **Aptos** for text and **Segoe UI** for headings and
+names. For everyday emails in Outlook, Aptos is Outlook's default font, so you don't need to change
+anything.
 
-For email signatures and newsletters, use fonts most computers and phones have, in this order:
-Segoe UI, Arial, Helvetica, then any sans-serif. If the first is missing, the next one is used.
+An email shows in the fonts on the reader's own computer or phone, not ours, and some devices
+don't have Aptos or Segoe UI. So our email signatures and newsletters name fallbacks, in this
+order: Arial, then Helvetica, then any sans-serif font. If a device is missing a font, it uses the
+next one on the list, and the email still looks tidy and easy to read.
+
 Never embed a font in an email or load one from the web.

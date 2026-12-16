@@ -49,6 +49,7 @@ const FACTS: [slug: string, text: string][] = [
   ].map((ratio): [string, string] => ["colour", ratio]),
   ["type", "Segoe UI"],
   ["type", "Aptos"],
+  ["type", "Arial"],
   ["type", "Bricolage Grotesque"],
   ["type", "Figtree"],
   ["type", "Gelasio"],
@@ -60,6 +61,7 @@ const FACTS: [slug: string, text: string][] = [
   ["writing", CONTACT.email],
   ["writing", CONTACT.web],
   ["writing", "African Canadian Continuing Education Society"],
+  ["writing", "ACCES Kenya"],
   ["writing", "100% of donations to ACCES for its programs are used for those programs."],
   [
     "writing",
@@ -69,6 +71,7 @@ const FACTS: [slug: string, text: string][] = [
   ["writing", "200 px"],
   ["photos", "alt text"],
   ["photos", "focal point"],
+  ["photos", "white panel or tab docked against the photo"],
   ["templates", "24 hours"],
   ["templates", "E3"],
   ["downloads", "https://github.com/ACCESKenyaOrg/brand/releases/latest"],
@@ -86,6 +89,16 @@ test("each page carries its brand facts", async () => {
   const pages = new Map((await readPages(PAGES)).map((page) => [page.slug, page.markdown]));
   for (const [slug, text] of FACTS) {
     assert.ok(pages.get(slug)?.includes(text), `${slug} should say "${text}"`);
+  }
+});
+
+test("no page holds the two rules the owner dropped", async () => {
+  const dropped = [/belong to the logo alone/i, /white or Peach 50 panel/i];
+  for (const page of await readPages(PAGES)) {
+    const text = page.markdown.replace(/\s+/g, " ");
+    for (const rule of dropped) {
+      assert.doesNotMatch(text, rule, page.file);
+    }
   }
 });
 
