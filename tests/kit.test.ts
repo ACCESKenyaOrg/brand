@@ -69,7 +69,7 @@ test("a Canva kit's file belongs in Canva kits at its path inside assets/canva-k
   assert.equal(libraryPathOf("assets/canva-kits-old/Instagram kit/steps.pdf"), undefined);
 });
 
-test("Canva kits is only on the Brand Guide site: the publisher may not make it, and it has no outside address", () => {
+test("Canva kits isn't offered outside ACCES: the publisher may not make it, and it has no outside address", () => {
   assert.deepEqual(
     LIBRARIES.find((library) => library.name === "Canva kits"),
     { name: "Canva kits", mayMake: false, outside: null },

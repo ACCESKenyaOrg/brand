@@ -74,7 +74,8 @@ const SITE_ADDRESS = "https://acceskenya.sharepoint.com/sites/BrandGuide";
 /**
  * The libraries of the Brand Guide site. `mayMake` says whether the publisher makes the library
  * when it's missing; the owner makes any other by hand. `outside` is the address where people
- * outside ACCES find the same files, or null when they're only on the site.
+ * outside ACCES find the same files, or null for a library whose files we don't offer outside
+ * ACCES.
  */
 export const LIBRARIES: readonly { name: Library; mayMake: boolean; outside: string | null }[] = [
   {
@@ -97,7 +98,8 @@ export const LIBRARIES: readonly { name: Library; mayMake: boolean; outside: str
 
 /**
  * Where a link to a library goes in the PDF, the Word copy and the preview: where people outside
- * ACCES find its files or, for a library that's only on the site, the library on the site.
+ * ACCES find its files or, for a library whose files we don't offer outside ACCES, the library on
+ * the site.
  */
 export function outsideAddress(name: string): string {
   const library = LIBRARIES.find((entry) => entry.name === name);

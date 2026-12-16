@@ -594,12 +594,13 @@ stranger's pull request wait for you before it runs at all.
    3. If `Canva kits` is missing, don't make a new one yet. A new library has a new address, which
       breaks every link you've already sent to volunteers. Try these, in this order:
       1. **If it was renamed,** it's in **Site contents** under another name. Open it, select the
-         gear (**Settings**), then **Library settings**, then **List name, description and
-         navigation**. In **Name**, type `Canva kits` exactly, and select **Save**.
+         gear (**Settings**), then **Library settings**. If a panel opens, select **More library
+         settings**. Then select **List name, description and navigation**. In **Name**, type
+         `Canva kits` exactly, and select **Save**. Its address doesn't change.
       2. **If it was deleted,** restore it: in **Site contents**, select **Recycle bin**, tick
          `Canva kits`, and select **Restore**. Its files, its marker and your links come back.
-      3. **Only if neither works,** make it by hand, as in part 2 with the name `Canva kits`. Then
-         send volunteers the new links. If its address isn't
+      3. **Only if neither works,** make it by hand, as in step 2 above, with the name
+         `Canva kits`. Then send volunteers the new links. If its address isn't
          `https://acceskenya.sharepoint.com/sites/BrandGuide/Canva%20kits`, tell a developer: the
          guide's link to it uses that address (`SITE_ADDRESS` in `scripts/kit.ts`).
    4. Run the publish again: on **Publish the brand guide** (part 1), select **Run workflow**, keep
