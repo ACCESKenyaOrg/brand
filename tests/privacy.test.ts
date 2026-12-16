@@ -34,7 +34,14 @@ test("charity numbers, GitHub IDs and commit SHAs aren't phone numbers", () => {
 });
 
 test("no file in the repository holds private details", async () => {
-  for (const file of await repositoryTextFiles(ROOT)) {
+  const files = await repositoryTextFiles(ROOT);
+  assert.ok(files.includes("scripts/privacy.ts"), "the scan reads the code");
+  assert.ok(!files.includes("package-lock.json"), "the scan skips package-lock.json");
+  assert.deepEqual(
+    files.filter((file) => file.split("/").includes("node_modules")),
+    [],
+  );
+  for (const file of files) {
     assert.deepEqual(privacyProblems(await readFile(join(ROOT, file), "utf8")), [], file);
   }
 });
