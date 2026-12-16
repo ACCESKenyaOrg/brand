@@ -105,6 +105,21 @@ export const CHARITY = {
   foundation: "88659 4670 RR0001",
 };
 
+/**
+ * The top-bar logos in Microsoft 365's theme. The theme loads them from `rawUrl(path)`, so they
+ * stay at these exact paths. `setting` is the theme's name for the slot.
+ */
+export const MICROSOFT_365_LOGOS: readonly { path: string; setting: string }[] = [
+  { path: "assets/microsoft-365/acces-m365-topbar-logo.png", setting: "Default logo" },
+  { path: "assets/microsoft-365/acces-m365-topbar-logo-dark-mode.png", setting: "Alternate logo" },
+];
+
+/** The public address of a file on `main`, each part of the path URL-encoded. */
+export function rawUrl(path: string): string {
+  const parts = path.split("/").map(encodeURIComponent);
+  return `https://raw.githubusercontent.com/ACCESKenyaOrg/brand/main/${parts.join("/")}`;
+}
+
 export const LOGO_PACK = "assets/logos/acces-logo-pack";
 export const LOGO_ZIP = "assets/logos/acces-logo-pack.zip";
 
