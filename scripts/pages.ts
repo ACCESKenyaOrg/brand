@@ -3,6 +3,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
+import { LOGO_PACK } from "./brand.ts";
 
 export interface PageSource {
   slug: string;
@@ -213,14 +214,24 @@ export function sharePointPageName(slug: string): string {
   return `brand-${slug}.aspx`;
 }
 
-/** The reference for one address in a page, nothing for an address that stays as it is. */
-function reference(address: string, file: string, known: Known): string | undefined {
-  if (/^(?:https:|mailto:|tel:)/i.test(address)) {
-    return undefined;
-  }
+/**
+ * The reference for one address in a page, nothing for a link that stays as it is. A picture (`src`)
+ * must be a file of the logo pack, so it never stays as it is.
+ */
+function reference(
+  address: string,
+  attribute: "href" | "src",
+  file: string,
+  known: Known,
+): string | undefined {
   const fail = (reason: string): never => {
     throw new Error(`${file} links to ${address}, which ${reason}`);
   };
+  const picture = attribute === "src";
+  const notPicture = "isn't a picture from the logo pack";
+  if (/^(?:https:|mailto:|tel:)/i.test(address)) {
+    return picture ? fail(notPicture) : undefined;
+  }
   if (address === "") {
     return fail("is empty");
   }
@@ -228,7 +239,7 @@ function reference(address: string, file: string, known: Known): string | undefi
     return fail("points inside a page, which SharePoint can't follow");
   }
   if (/^http:/i.test(address)) {
-    return fail("isn't secure; use https:");
+    return fail(picture ? notPicture : "isn't secure; use https:");
   }
   let name: string;
   try {
@@ -237,11 +248,17 @@ function reference(address: string, file: string, known: Known): string | undefi
     return fail("isn't a valid address");
   }
   if (name.startsWith("kit:")) {
+    if (picture) {
+      return fail(notPicture);
+    }
     return known.kit.has(name.slice("kit:".length))
       ? `brand:kit:${name.slice("kit:".length)}`
       : fail("isn't in the kit");
   }
   if (name.startsWith("library:")) {
+    if (picture) {
+      return fail(notPicture);
+    }
     return known.libraries.has(name.slice("library:".length))
       ? `brand:library:${name.slice("library:".length)}`
       : fail("isn't one of the libraries");
@@ -256,6 +273,9 @@ function reference(address: string, file: string, known: Known): string | undefi
   if (target === ".." || target.startsWith("../")) {
     return fail("is outside the repository");
   }
+  if (picture && !target.startsWith(`${LOGO_PACK}/`)) {
+    return fail(notPicture);
+  }
   const slug = /^pages\/([^/]+)\.md$/.exec(target)?.[1];
   if (slug !== undefined) {
     return known.pages.has(slug) ? `brand:page:${slug}` : fail("isn't a page of the guide");
@@ -266,7 +286,7 @@ function reference(address: string, file: string, known: Known): string | undefi
 }
 
 export function toRefs(html: string, file: string, known: Known): string {
-  return mapAddresses(html, (address) => reference(address, file, known));
+  return mapAddresses(html, (address, attribute) => reference(address, attribute, file, known));
 }
 
 function parseRef(value: string): BrandRef {
@@ -319,7 +339,7 @@ export function sharePointHtml(html: string, file: string): string {
 function imageBlock(imageAttributes: string, file: string): Block {
   const src = attributeValue(imageAttributes, "src");
   if (!src.startsWith(REPO_PREFIX)) {
-    throw new Error(`${file}: the picture ${src} isn't a file of the repository's logo pack`);
+    throw new Error(`${file}: the picture ${src} isn't a file of the repository`);
   }
   const path = src.slice(REPO_PREFIX.length);
   const alt = attributeValue(imageAttributes, "alt").trim();

@@ -201,9 +201,51 @@ test("refuses a link to a missing page, kit file, library or file, http:, a frag
       new Error(`pages/home.md links to ${href}, which ${reason}`),
     );
   }
+});
+
+test("refuses a picture that isn't a file of the logo pack", () => {
+  const cases: [string, string][] = [
+    ["https://example.org/x.png", "isn't a picture from the logo pack"],
+    ["HTTPS://example.org/x.png", "isn't a picture from the logo pack"],
+    ["http://example.org/x.png", "isn't a picture from the logo pack"],
+    ["mailto:info@acceskenya.org", "isn't a picture from the logo pack"],
+    ["tel:+16046884880", "isn't a picture from the logo pack"],
+    ["../templates/ACCES%20letterhead.dotx", "isn't a picture from the logo pack"],
+    ["../assets/other/x.png", "isn't a picture from the logo pack"],
+    ["../assets/logos/acces-logo-pack-copy/x.png", "isn't a picture from the logo pack"],
+    ["colour.md", "isn't a picture from the logo pack"],
+    ["kit:acces-logo-pack.zip", "isn't a picture from the logo pack"],
+    ["library:Logos", "isn't a picture from the logo pack"],
+    ["../assets/logos/acces-logo-pack/png/missing.png", "isn't a file in the repository"],
+    ["../../x.png", "is outside the repository"],
+    ["", "is empty"],
+  ];
+  for (const [src, reason] of cases) {
+    assert.throws(
+      () => toRefs(`<p><img src="${src}" alt="x" /></p>`, "pages/logo.md", KNOWN),
+      new Error(`pages/logo.md links to ${src}, which ${reason}`),
+      src,
+    );
+  }
+});
+
+test("a file outside the pack is still a link, but never a picture", () => {
+  assert.equal(
+    toRefs(
+      '<p><a href="../templates/ACCES%20letterhead.dotx">Letterhead</a></p>',
+      "pages/templates.md",
+      KNOWN,
+    ),
+    '<p><a href="brand:repo:templates/ACCES letterhead.dotx">Letterhead</a></p>',
+  );
   assert.throws(
-    () => toRefs('<p><img src="missing.png" alt="x" /></p>', "pages/logo.md", KNOWN),
-    new Error("pages/logo.md links to missing.png, which isn't a file in the repository"),
+    () =>
+      toRefs(
+        '<img src="../templates/ACCES%20letterhead.dotx" alt="x" />',
+        "pages/templates.md",
+        KNOWN,
+      ),
+    /^Error: pages\/templates\.md links to \.\.\/templates\/ACCES%20letterhead\.dotx, which isn't a picture from the logo pack$/,
   );
 });
 
@@ -303,7 +345,7 @@ test("a picture that isn't from the repository fails", () => {
   for (const src of ["https://example.org/x.png", "brand:page:colour"]) {
     assert.throws(
       () => splitBlocks(`<p><img src="${src}" alt="x" /></p>`, "pages/logo.md"),
-      new Error(`pages/logo.md: the picture ${src} isn't a file of the repository's logo pack`),
+      new Error(`pages/logo.md: the picture ${src} isn't a file of the repository`),
     );
   }
 });
