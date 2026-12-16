@@ -1,0 +1,5 @@
+* text=auto eol=lf
+assets/** -text
+templates/** -text
+guide/fonts/** -text
+guide/reference.docx -text
