@@ -3,6 +3,7 @@
 
 import { isAbsolute, join, relative, sep } from "node:path";
 import { pathToFileURL } from "node:url";
+import { SWATCHES } from "./brand.ts";
 import { LIBRARIES, releaseUrl, repoUrl } from "./kit.ts";
 import type { BrandRef } from "./pages.ts";
 import { pngHeader } from "./png.ts";
@@ -76,7 +77,7 @@ export function printHtml(input: {
     .join("\n");
   const pages = input.pages
     .map((page) => {
-      const html = sizeLogos(page.html, "print");
+      const html = sizePictures(page.html, "print");
       return `<section class="page">\n${pageHtml({ ...page, html })}\n</section>`;
     })
     .join("\n");
@@ -118,16 +119,14 @@ ${pages}
  * title, linked to its heading. The list is written out, because a Word contents field stays empty
  * until Word updates its fields, which it never does in Protected View or Word for the web. A
  * picture alone in its paragraph is made a figure, so pandoc gives it the Word style Figure, which
- * keeps a logo's clear space (`guide/reference.docx`).
+ * keeps a logo's clear space (`guide/reference.docx`); a colour swatch stays an ordinary paragraph.
  */
 export function wordHtml(pages: RenderedPage[]): string {
   const contents = pages
     .map((page) => `<li><a href="#page-${page.slug}">${escapeHtml(page.title)}</a></li>`)
     .join("\n");
   const body = pages
-    .map((page) =>
-      pageHtml({ ...page, html: page.html.replace(PICTURE_PARAGRAPH, "<figure>$1</figure>") }),
-    )
+    .map((page) => pageHtml({ ...page, html: page.html.replace(PICTURE_PARAGRAPH, asFigure) }))
     .join("\n");
   return `<!doctype html>
 <html lang="en-CA">
@@ -164,6 +163,15 @@ const PICTURE = /<img\s([^>]*?)\s*\/?>/gi;
 const PICTURE_PARAGRAPH = /<p>\s*(<img\s[^>]*?\s*\/?>)\s*<\/p>/gi;
 const SOURCE = /(?:^|\s)src="([^"]*)"/i;
 const SIZED = /(?:^|\s)(?:width|height|style)=/i;
+const SWATCH_SOURCE = new RegExp(`(?:^|/)${SWATCHES}/[^/]+\\.png$`);
+
+/** A picture alone in its paragraph as a figure, except a swatch, which keeps its paragraph. */
+function asFigure(paragraph: string, picture: string): string {
+  const src = SOURCE.exec(picture)?.[1];
+  return src !== undefined && swatchWidth(src) !== undefined
+    ? paragraph
+    : `<figure>${picture}</figure>`;
+}
 
 /** The `src` of each picture in the HTML. */
 export function pictureSources(html: string): string[] {
@@ -191,13 +199,23 @@ export function logoWidth(src: string): number | undefined {
 }
 
 /**
- * Gives each of the pack's lockups its printed width (`logoWidth`): as a style for Chrome, which
- * doesn't read inches in `width`, and as `width` for pandoc, which doesn't read the style.
+ * The width in inches a colour swatch prints at, in the PDF and the Word copy; nothing for any other
+ * picture. At 2.5 in a swatch is a clear patch of colour without filling the line. A swatch has
+ * ordinary spacing: the logos' clear space (`logoWidth`) is for logos only.
  */
-export function sizeLogos(html: string, target: "print" | "word"): string {
+export function swatchWidth(src: string): number | undefined {
+  return SWATCH_SOURCE.test(src) ? 2.5 : undefined;
+}
+
+/**
+ * Gives each of the pack's lockups (`logoWidth`) and each colour swatch (`swatchWidth`) its printed
+ * width: as a style for Chrome, which doesn't read inches in `width`, and as `width` for pandoc,
+ * which doesn't read the style.
+ */
+export function sizePictures(html: string, target: "print" | "word"): string {
   return html.replace(PICTURE, (tag: string, attributes: string) => {
     const src = SOURCE.exec(attributes)?.[1];
-    const width = src === undefined ? undefined : logoWidth(src);
+    const width = src === undefined ? undefined : (logoWidth(src) ?? swatchWidth(src));
     if (width === undefined || SIZED.test(attributes)) {
       return tag;
     }

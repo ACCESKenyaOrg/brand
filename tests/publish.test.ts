@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { test } from "node:test";
-import { LOGO_PACK } from "../scripts/brand.ts";
+import { LOGO_PACK, SWATCHES } from "../scripts/brand.ts";
 import {
   type DriveItem,
   type DriveOps,
@@ -29,6 +29,7 @@ const ENV = {
 const SLUGS = ["home", "logo", "colour", "type", "writing", "photos", "templates", "downloads"];
 const STACKED = `${LOGO_PACK}/png/acces-logo-stacked-1024.png`;
 const MARK_SVG = `${LOGO_PACK}/svg/acces-logo-mark.svg`;
+const SWATCH = `${SWATCHES}/leaf-orange.png`;
 const CONTACT_SHEET = `${LOGO_PACK}/contact-sheet.png`;
 const REFUSED_PAGES =
   "SharePoint pages: refused (HTTP 403 accessDenied). Microsoft doesn't let Sites.Selected with write make pages here, so only the files were published. See README, B5.";
@@ -221,15 +222,19 @@ class FakeSite implements SiteOps {
 
 const bytesOf = (value: string) => new TextEncoder().encode(value);
 
-async function packFiles(): Promise<string[]> {
-  const entries = await readdir(join(REPOSITORY, ...LOGO_PACK.split("/")), {
-    recursive: true,
-    withFileTypes: true,
-  });
-  return entries
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(REPOSITORY, join(entry.parentPath, entry.name)).split(sep).join("/"))
-    .sort();
+/** The repository paths of the files the publisher uploads besides the kit: the pack and the swatches. */
+async function libraryFiles(): Promise<string[]> {
+  const files: string[] = [];
+  for (const folder of [LOGO_PACK, SWATCHES]) {
+    const entries = await readdir(join(REPOSITORY, ...folder.split("/")), {
+      recursive: true,
+      withFileTypes: true,
+    });
+    for (const entry of entries.filter((item) => item.isFile())) {
+      files.push(relative(REPOSITORY, join(entry.parentPath, entry.name)).split(sep).join("/"));
+    }
+  }
+  return files.sort();
 }
 
 function harness(setup: Setup = {}, pageModels: unknown = models()) {
@@ -295,7 +300,7 @@ test("a missing setting is named, and nothing is sent", async () => {
 test("publishes every file and every page when SharePoint allows it", async () => {
   const { site, deps, log, summaries } = harness();
   const report = await publish(ENV, deps);
-  const pack = await packFiles();
+  const pack = await libraryFiles();
 
   allPublished(report);
   assert.equal(report.files, KIT.length + pack.length);
@@ -320,6 +325,8 @@ test("publishes every file and every page when SharePoint allows it", async () =
   );
   assert.ok(site.library("Templates").folders.has("Email signatures"));
   assert.ok(site.library("Logos").folders.has("acces-logo-pack/png"));
+  assert.ok(site.library("Guide").folders.has("colour-swatches"));
+  assert.ok(site.library("Guide").files.has("colour-swatches/leaf-orange.png"));
 
   const lines = summaries.at(-1) ?? [];
   assert.deepEqual(summaries.length, 1);
@@ -461,7 +468,7 @@ for (const [when, refuse] of [
   test(`a 403 on ${when} publishes the files only, and says so`, async () => {
     const { site, deps, log, summaries } = harness({ refuse: { pages: refuse } });
     const report = await publish(ENV, deps);
-    const pack = await packFiles();
+    const pack = await libraryFiles();
     assert.deepEqual(report.pages, { result: "refused", status: 403, code: "accessDenied" });
     assert.equal(report.files, KIT.length + pack.length);
     assert.deepEqual(site.published, []);
@@ -549,6 +556,24 @@ test("images in pages are named by SharePoint's IDs and their PNG size", async (
   assert.equal(
     data.serverProcessedContent.imageSources[0]?.value,
     "/sites/BrandGuide/Logos/acces-logo-pack/png/acces-logo-stacked-1024.png",
+  );
+});
+
+test("a swatch in a page is found in the Guide library, by SharePoint's IDs and its PNG size", async () => {
+  const withSwatch = model("colour", [{ kind: "image", path: SWATCH, alt: "Leaf Orange swatch" }]);
+  const { site, deps } = harness({}, [withSwatch]);
+  await publish(ENV, deps);
+  const data = webPartsOf(site.sent[0])[0]?.data as {
+    properties: Record<string, unknown>;
+    serverProcessedContent: { imageSources: { value: string }[] };
+  };
+  assert.equal(data.properties.listid, "list-Guide");
+  assert.equal(data.properties.uniqueid, "item-colour-swatches/leaf-orange.png");
+  assert.equal(data.properties.imgWidth, 600);
+  assert.equal(data.properties.imgHeight, 90);
+  assert.equal(
+    data.serverProcessedContent.imageSources[0]?.value,
+    "/sites/BrandGuide/Guide/colour-swatches/leaf-orange.png",
   );
 });
 

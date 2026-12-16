@@ -2,7 +2,7 @@
 // SharePoint libraries, and where the build finds it. Also the addresses where people outside ACCES
 // find the same files.
 
-import { LOGO_PACK } from "./brand.ts";
+import { LOGO_PACK, SWATCHES } from "./brand.ts";
 import type { Known } from "./pages.ts";
 
 export type Library = "Logos" | "Templates" | "Guide";
@@ -85,13 +85,22 @@ export function repoUrl(path: string): string {
   return `https://github.com/ACCESKenyaOrg/brand/blob/main/${parts.join("/")}`;
 }
 
-/** Where a pack file goes in the libraries: Logos, under `acces-logo-pack/`. Nothing else has a place. */
+/**
+ * Where a file goes in the libraries: a pack file in Logos, under `acces-logo-pack/`; a colour
+ * swatch in Guide, under `colour-swatches/`. Nothing else has a place.
+ */
 export function libraryPathOf(repoPath: string): { library: Library; path: string } | undefined {
-  const prefix = `${LOGO_PACK}/`;
-  if (!repoPath.startsWith(prefix) || repoPath.length === prefix.length) {
-    return undefined;
+  const places: { folder: string; library: Library; under: string }[] = [
+    { folder: LOGO_PACK, library: "Logos", under: "acces-logo-pack" },
+    { folder: SWATCHES, library: "Guide", under: "colour-swatches" },
+  ];
+  for (const { folder, library, under } of places) {
+    const prefix = `${folder}/`;
+    if (repoPath.startsWith(prefix) && repoPath.length > prefix.length) {
+      return { library, path: `${under}/${repoPath.slice(prefix.length)}` };
+    }
   }
-  return { library: "Logos", path: `acces-logo-pack/${repoPath.slice(prefix.length)}` };
+  return undefined;
 }
 
 /** What the pages' links may point at. */

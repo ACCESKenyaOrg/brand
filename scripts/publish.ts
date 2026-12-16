@@ -9,7 +9,7 @@
 
 import { appendFile, readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
-import { LOGO_PACK } from "./brand.ts";
+import { LOGO_PACK, SWATCHES } from "./brand.ts";
 import {
   credentialsFromEnv,
   type DriveOps,
@@ -41,7 +41,7 @@ export interface PublishDeps {
 
 export interface PublishReport {
   libraries: { name: Library; webUrl: string; created: boolean }[];
-  /** The files uploaded: the kit's and the logo pack's, not the markers. */
+  /** The files uploaded: the kit's, the logo pack's and the colour swatches', not the markers. */
   files: number;
   pages:
     | { result: "published"; count: number }
@@ -120,15 +120,18 @@ function parseModels(bytes: Uint8Array): PageModel[] {
   return data;
 }
 
-/** The repository paths of the logo pack's files. */
-async function packFiles(): Promise<string[]> {
-  const entries = await onDisk("Listing the logo pack", () =>
-    readdir(join(REPOSITORY, ...LOGO_PACK.split("/")), { recursive: true, withFileTypes: true }),
-  );
-  return entries
-    .filter((entry) => entry.isFile())
-    .map((entry) => relative(REPOSITORY, join(entry.parentPath, entry.name)).split(sep).join("/"))
-    .sort();
+/** The repository paths of the files uploaded besides the kit: the logo pack's and the swatches'. */
+async function libraryFiles(): Promise<string[]> {
+  const files: string[] = [];
+  for (const folder of [LOGO_PACK, SWATCHES]) {
+    const entries = await onDisk(`Listing ${folder}`, () =>
+      readdir(join(REPOSITORY, ...folder.split("/")), { recursive: true, withFileTypes: true }),
+    );
+    for (const entry of entries.filter((item) => item.isFile())) {
+      files.push(relative(REPOSITORY, join(entry.parentPath, entry.name)).split(sep).join("/"));
+    }
+  }
+  return files.sort();
 }
 
 /** Everything the run sends, read and checked before the first call to Microsoft. */
@@ -138,20 +141,22 @@ async function readInputs(deps: PublishDeps): Promise<Inputs> {
     const bytes = await deps.readFile(`dist/kit/${file.release}`);
     uploads.push({ library: file.library, path: file.path, bytes });
   }
-  const pack = new Map<string, Uint8Array>();
-  for (const repoPath of await packFiles()) {
+  const files = new Map<string, Uint8Array>();
+  for (const repoPath of await libraryFiles()) {
     const place = libraryPathOf(repoPath);
     if (place === undefined) throw new Error(`${repoPath} has no place in a library.`);
     const bytes = await deps.readFile(repoPath);
-    pack.set(repoPath, bytes);
+    files.set(repoPath, bytes);
     uploads.push({ ...place, bytes });
   }
   const models = parseModels(await deps.readFile(MODELS_FILE));
   const pictures = new Map<string, { width: number; height: number }>();
   for (const block of models.flatMap((model) => model.blocks)) {
     if (block.kind !== "image" || pictures.has(block.path)) continue;
-    const bytes = pack.get(block.path);
-    if (bytes === undefined) throw new Error(`The picture ${block.path} isn't in the logo pack.`);
+    const bytes = files.get(block.path);
+    if (bytes === undefined) {
+      throw new Error(`The picture ${block.path} isn't in the logo pack or the colour swatches.`);
+    }
     try {
       pictures.set(block.path, pngSize(bytes));
     } catch (error) {
@@ -268,7 +273,7 @@ function referenceTo(context: PageContext): (ref: BrandRef) => string {
   };
 }
 
-/** A page's body for Graph, with its references resolved and each picture found in Logos. */
+/** A page's body for Graph, with its references resolved and each picture found in its library. */
 async function pageBody(
   context: PageContext,
   model: PageModel,
@@ -284,7 +289,7 @@ async function pageBody(
     const place = libraryPathOf(block.path);
     const size = context.pictures.get(block.path);
     if (place === undefined || size === undefined) {
-      throw new Error(`The picture ${block.path} isn't in the logo pack.`);
+      throw new Error(`The picture ${block.path} isn't in the logo pack or the colour swatches.`);
     }
     const info = await libraryNamed(context.claimed, place.library).drive.fileInfo(place.path);
     blocks.push({ kind: "image", alt: block.alt, file: { ...info, ...size } });

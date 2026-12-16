@@ -185,6 +185,19 @@ p:has(> img[src*="/acces-logo-pack/png/"]) + ul {
   break-inside: avoid;
 }
 
+/*
+ * A colour swatch has ordinary spacing, not a logo's clear space, and stays with its hex and RGB
+ * below it. Its width is set in the HTML (swatchWidth in scripts/guide.ts), with the logos'.
+ */
+img[src*="/assets/colours/"] {
+  margin: 0.4em 0 0;
+}
+
+p:has(> img[src*="/assets/colours/"]) {
+  margin: 0;
+  break-after: avoid;
+}
+
 /* The pages: each starts on a new sheet, under a short orange bar. */
 .page {
   break-before: page;

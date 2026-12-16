@@ -17,7 +17,8 @@ import {
   pngInches,
   printHtml,
   type RenderedPage,
-  sizeLogos,
+  sizePictures,
+  swatchWidth,
   wordHtml,
 } from "../scripts/guide.ts";
 import { REPOSITORY } from "../scripts/tools.ts";
@@ -188,14 +189,47 @@ test("each lockup of the pack prints at its own width, in the PDF and in the Wor
     '<p><img src="../photo.png" alt="Photo" /></p>',
     `<p><img src="${pack}/png/acces-logo-mark-1024.png" alt="Mark" width="50%" /></p>`,
   ].join("\n");
-  assert.deepEqual(sizeLogos(html, "print").split("\n"), [
+  assert.deepEqual(sizePictures(html, "print").split("\n"), [
     `<p><img src="${pack}/png/acces-logo-stacked-1024.png" alt="Stacked" style="width: 1.8in" /></p>`,
     '<p><img src="../photo.png" alt="Photo" /></p>',
     `<p><img src="${pack}/png/acces-logo-mark-1024.png" alt="Mark" width="50%" /></p>`,
   ]);
-  assert.ok(sizeLogos(html, "word").includes('alt="Stacked" width="1.8in" />'));
+  assert.ok(sizePictures(html, "word").includes('alt="Stacked" width="1.8in" />'));
   const printed = printHtml({ ...INPUT, pages: [{ slug: "x", title: "X", order: 1, html }] });
   assert.ok(printed.includes('alt="Stacked" style="width: 1.8in" />'));
+});
+
+test("each colour swatch prints 2.5 in wide, in the PDF and in the Word copy", () => {
+  const swatch = "../../assets/colours/leaf-orange.png";
+  assert.equal(swatchWidth(swatch), 2.5);
+  assert.equal(swatchWidth("../../assets/colours/tree-and-wordmark.png"), 2.5);
+  assert.equal(swatchWidth("../../assets/colours/notes.txt"), undefined);
+  assert.equal(
+    swatchWidth("../../assets/logos/acces-logo-pack/png/acces-logo-stacked-1024.png"),
+    undefined,
+  );
+  assert.equal(swatchWidth("../photo.png"), undefined);
+
+  const html = `<p><img src="${swatch}" alt="Leaf Orange swatch" /></p>`;
+  assert.equal(
+    sizePictures(html, "print"),
+    `<p><img src="${swatch}" alt="Leaf Orange swatch" style="width: 2.5in" /></p>`,
+  );
+  assert.equal(
+    sizePictures(html, "word"),
+    `<p><img src="${swatch}" alt="Leaf Orange swatch" width="2.5in" /></p>`,
+  );
+  const printed = printHtml({ ...INPUT, pages: [{ slug: "x", title: "X", order: 1, html }] });
+  assert.ok(printed.includes('alt="Leaf Orange swatch" style="width: 2.5in" />'));
+});
+
+test("a swatch stays an ordinary paragraph in the Word copy: the figure style is the logos' clear space", () => {
+  const swatch = '<p><img src="../../assets/colours/leaf-orange.png" alt="Swatch" /></p>';
+  const logo =
+    '<p><img src="../../assets/logos/acces-logo-pack/png/acces-logo-stacked-1024.png" alt="Logo" /></p>';
+  const html = wordHtml([{ slug: "x", title: "X", order: 1, html: `${swatch}\n${logo}` }]);
+  assert.ok(html.includes(swatch));
+  assert.ok(html.includes(`<figure>${logo.slice("<p>".length, -"</p>".length)}</figure>`));
 });
 
 test("the cover says when the guide was updated", () => {

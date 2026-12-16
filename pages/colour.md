@@ -8,21 +8,106 @@ leaf's own fade, warm it up. Use these colours and no others.
 
 ## Our colours
 
-| Colour | Hex | RGB | Use it for |
-| --- | --- | --- | --- |
-| Leaf Orange | #da572b | 218, 87, 43 | The brand orange: giving buttons and large accents, never small text. |
-| Deep Leaf | #b4441e | 180, 68, 30 | Orange darkened for small text: every text link and small orange word. |
-| Soft Leaf | #f1a07f | 241, 160, 127 | Orange for small text on charcoal, and only there. |
-| Brand Charcoal | #414042 | 65, 64, 66 | All type. Also charcoal buttons and dark grounds, such as a footer. |
-| Charcoal Pressed | #2c2b2d | 44, 43, 45 | A charcoal button when someone points at it, on screen only. |
-| Warm Slate | #5e4f49 | 94, 79, 73 | Small notes: dates, captions and hints. A warm grey-brown, never a neutral grey. |
-| Paper | #ffffff | 255, 255, 255 | The page ground, and white panels over photos and bands. |
-| Peach 50 | #fdf1ea | 253, 241, 234 | The lightest band: behind photos, stories and quotes, and the logo's light strip. |
-| Peach 100 | #fbe3d6 | 251, 227, 214 | A deeper band, behind a call to give or a thank-you. |
-| Peach 200 | #f6ccb6 | 246, 204, 182 | The deepest tint, for shapes and thin lines. It never holds text. |
-
 Hex is for screens, Office and the web. RGB is for design programs that ask for it. We have no CMYK
 values; if a printer asks for them, write to <info@acceskenya.org>.
+
+### Leaf Orange
+
+![Leaf Orange swatch](../assets/colours/leaf-orange.png)
+
+Hex #da572b. RGB 218, 87, 43. The brand orange: giving buttons and large accents, never small text.
+
+### Deep Leaf
+
+![Deep Leaf swatch](../assets/colours/deep-leaf.png)
+
+Hex #b4441e. RGB 180, 68, 30. Orange darkened for small text: every text link and small orange
+word.
+
+### Soft Leaf
+
+![Soft Leaf swatch](../assets/colours/soft-leaf.png)
+
+Hex #f1a07f. RGB 241, 160, 127. Orange for small text on charcoal, and only there.
+
+### Brand Charcoal
+
+![Brand Charcoal swatch](../assets/colours/brand-charcoal.png)
+
+Hex #414042. RGB 65, 64, 66. All type. Also charcoal buttons and dark grounds, such as a footer.
+
+### Charcoal Pressed
+
+![Charcoal Pressed swatch](../assets/colours/charcoal-pressed.png)
+
+Hex #2c2b2d. RGB 44, 43, 45. A charcoal button when someone points at it, on screen only.
+
+### Warm Slate
+
+![Warm Slate swatch](../assets/colours/warm-slate.png)
+
+Hex #5e4f49. RGB 94, 79, 73. Small notes: dates, captions and hints. A warm grey-brown, never a
+neutral grey.
+
+### Paper
+
+![Paper swatch](../assets/colours/paper.png)
+
+Hex #ffffff. RGB 255, 255, 255. The page ground, and white panels over photos and bands.
+
+### Peach 50
+
+![Peach 50 swatch](../assets/colours/peach-50.png)
+
+Hex #fdf1ea. RGB 253, 241, 234. The lightest band: behind photos, stories and quotes, and the
+logo's light strip.
+
+### Peach 100
+
+![Peach 100 swatch](../assets/colours/peach-100.png)
+
+Hex #fbe3d6. RGB 251, 227, 214. A deeper band, behind a call to give or a thank-you.
+
+### Peach 200
+
+![Peach 200 swatch](../assets/colours/peach-200.png)
+
+Hex #f6ccb6. RGB 246, 204, 182. The deepest tint, for shapes and thin lines. It never holds text.
+
+## The logo's colours
+
+The logo files are drawn in these colours: the leaf's fade, from the top, and the near-black of the
+tree and the word ACCES.
+
+### Leaf fade 1
+
+![Leaf fade 1 swatch](../assets/colours/leaf-fade-1.png)
+
+Hex #cf512f. The top colour of the leaf's fade.
+
+### Leaf fade 2
+
+![Leaf fade 2 swatch](../assets/colours/leaf-fade-2.png)
+
+Hex #d26037. The second colour of the leaf's fade.
+
+### Leaf fade 3
+
+![Leaf fade 3 swatch](../assets/colours/leaf-fade-3.png)
+
+Hex #dc7e56. The third colour of the leaf's fade.
+
+### Leaf fade 4
+
+![Leaf fade 4 swatch](../assets/colours/leaf-fade-4.png)
+
+Hex #e49470. The last colour of the leaf's fade, before it fades to transparent.
+
+### Tree and wordmark
+
+![Tree and wordmark swatch](../assets/colours/tree-and-wordmark.png)
+
+Hex #181617. The tree and the word ACCES: near-black.
 
 ## Three colour rules
 
@@ -67,9 +152,6 @@ These pairs pass the WCAG contrast check (level AA). Large text means 24 px (18 
 | Deep Leaf on Brand Charcoal | 1.86:1 | Never |
 | Leaf Orange on Peach 200 | 2.65:1 | Never text |
 | Brand Charcoal on Peach 200 | 6.99:1 | Never: Peach 200 never holds text |
-
-The logo has colours of its own: the fade of its leaf and the near-black of its tree. They are on
-the [Logo](logo.md) page.
 
 ## In Office: the ACCES theme
 

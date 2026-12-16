@@ -3,7 +3,7 @@
 
 import { readdir, readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
-import { LOGO_PACK } from "./brand.ts";
+import { LOGO_PACK, SWATCHES } from "./brand.ts";
 
 export interface PageSource {
   slug: string;
@@ -216,7 +216,7 @@ export function sharePointPageName(slug: string): string {
 
 /**
  * The reference for one address in a page, nothing for a link that stays as it is. A picture (`src`)
- * must be a file of the logo pack, so it never stays as it is.
+ * must be a file of the logo pack or a colour swatch, so it never stays as it is.
  */
 function reference(
   address: string,
@@ -228,7 +228,7 @@ function reference(
     throw new Error(`${file} links to ${address}, which ${reason}`);
   };
   const picture = attribute === "src";
-  const notPicture = "isn't a picture from the logo pack";
+  const notPicture = "isn't a picture from the logo pack or the colour swatches";
   if (/^(?:https:|mailto:|tel:)/i.test(address)) {
     return picture ? fail(notPicture) : undefined;
   }
@@ -273,7 +273,7 @@ function reference(
   if (target === ".." || target.startsWith("../")) {
     return fail("is outside the repository");
   }
-  if (picture && !target.startsWith(`${LOGO_PACK}/`)) {
+  if (picture && ![LOGO_PACK, SWATCHES].some((folder) => target.startsWith(`${folder}/`))) {
     return fail(notPicture);
   }
   const slug = /^pages\/([^/]+)\.md$/.exec(target)?.[1];

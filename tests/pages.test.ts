@@ -15,12 +15,14 @@ import {
 } from "../scripts/pages.ts";
 
 const LOGO = "assets/logos/acces-logo-pack/png/acces-logo-horizontal-1024.png";
+const SWATCH = "assets/colours/leaf-orange.png";
 const KNOWN: Known = {
   pages: new Set(["home", "colour"]),
   kit: new Set(["acces-logo-pack.zip"]),
   libraries: new Set(["Logos", "Templates", "Guide"]),
-  files: new Set([LOGO, "templates/ACCES letterhead.dotx"]),
+  files: new Set([LOGO, SWATCH, "assets/other/x.png", "templates/ACCES letterhead.dotx"]),
 };
+const NOT_PICTURE = "isn't a picture from the logo pack or the colour swatches";
 
 const SCRATCH = join(import.meta.dirname, "..", "dist", "pages-test");
 after(() => rm(SCRATCH, { recursive: true, force: true }));
@@ -203,20 +205,32 @@ test("refuses a link to a missing page, kit file, library or file, http:, a frag
   }
 });
 
-test("refuses a picture that isn't a file of the logo pack", () => {
+test("accepts a picture of the logo pack or of the colour swatches", () => {
+  const html = (src: string) => `<p><img src="${src}" alt="x" /></p>`;
+  assert.equal(
+    toRefs(html(`../${SWATCH}`), "pages/colour.md", KNOWN),
+    html(`brand:repo:${SWATCH}`),
+  );
+  assert.equal(toRefs(html(`../${LOGO}`), "pages/logo.md", KNOWN), html(`brand:repo:${LOGO}`));
+});
+
+test("refuses a picture that isn't a file of the logo pack or the colour swatches", () => {
   const cases: [string, string][] = [
-    ["https://example.org/x.png", "isn't a picture from the logo pack"],
-    ["HTTPS://example.org/x.png", "isn't a picture from the logo pack"],
-    ["http://example.org/x.png", "isn't a picture from the logo pack"],
-    ["mailto:info@acceskenya.org", "isn't a picture from the logo pack"],
-    ["tel:+16046884880", "isn't a picture from the logo pack"],
-    ["../templates/ACCES%20letterhead.dotx", "isn't a picture from the logo pack"],
-    ["../assets/other/x.png", "isn't a picture from the logo pack"],
-    ["../assets/logos/acces-logo-pack-copy/x.png", "isn't a picture from the logo pack"],
-    ["colour.md", "isn't a picture from the logo pack"],
-    ["kit:acces-logo-pack.zip", "isn't a picture from the logo pack"],
-    ["library:Logos", "isn't a picture from the logo pack"],
+    ["https://example.org/x.png", NOT_PICTURE],
+    ["HTTPS://example.org/x.png", NOT_PICTURE],
+    ["http://example.org/x.png", NOT_PICTURE],
+    ["mailto:info@acceskenya.org", NOT_PICTURE],
+    ["tel:+16046884880", NOT_PICTURE],
+    ["../templates/ACCES%20letterhead.dotx", NOT_PICTURE],
+    ["../assets/other/x.png", NOT_PICTURE],
+    ["../assets/logos/acces-logo-pack-copy/x.png", NOT_PICTURE],
+    ["../assets/colours-old/x.png", NOT_PICTURE],
+    ["../assets/colours.png", NOT_PICTURE],
+    ["colour.md", NOT_PICTURE],
+    ["kit:acces-logo-pack.zip", NOT_PICTURE],
+    ["library:Logos", NOT_PICTURE],
     ["../assets/logos/acces-logo-pack/png/missing.png", "isn't a file in the repository"],
+    ["../assets/colours/missing.png", "isn't a file in the repository"],
     ["../../x.png", "is outside the repository"],
     ["", "is empty"],
   ];
@@ -245,7 +259,9 @@ test("a file outside the pack is still a link, but never a picture", () => {
         "pages/templates.md",
         KNOWN,
       ),
-    /^Error: pages\/templates\.md links to \.\.\/templates\/ACCES%20letterhead\.dotx, which isn't a picture from the logo pack$/,
+    new Error(
+      `pages/templates.md links to ../templates/ACCES%20letterhead.dotx, which ${NOT_PICTURE}`,
+    ),
   );
 });
 

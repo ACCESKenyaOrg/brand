@@ -54,13 +54,16 @@ export const PALETTE: readonly { name: string; hex: string; use: string }[] = [
   },
 ];
 
-/** The logo's own colours: the leaf's fade, then the tree and wordmark. Nothing else's. */
-export const LOGO_COLOURS: readonly string[] = [
-  "#cf512f",
-  "#d26037",
-  "#dc7e56",
-  "#e49470",
-  "#181617",
+/**
+ * The logo's own colours, named as the pack's README names them: the leaf's fade from the top, then
+ * the tree and wordmark. Nothing else's.
+ */
+export const LOGO_COLOURS: readonly { name: string; hex: string }[] = [
+  { name: "Leaf fade 1", hex: "#cf512f" },
+  { name: "Leaf fade 2", hex: "#d26037" },
+  { name: "Leaf fade 3", hex: "#dc7e56" },
+  { name: "Leaf fade 4", hex: "#e49470" },
+  { name: "Tree and wordmark", hex: "#181617" },
 ];
 
 export type ThemeSlot =
@@ -122,6 +125,14 @@ export function rawUrl(path: string): string {
 
 export const LOGO_PACK = "assets/logos/acces-logo-pack";
 export const LOGO_ZIP = "assets/logos/acces-logo-pack.zip";
+
+/** The folder of the colour swatches: one PNG for each colour of the Colour page. */
+export const SWATCHES = "assets/colours";
+
+/** The repository path of a colour's swatch: "Leaf Orange" is `assets/colours/leaf-orange.png`. */
+export function swatchFile(name: string): string {
+  return `${SWATCHES}/${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+}
 
 /** The pack README's ten lockups. `file` is the name of the pack's files, without an extension. */
 export const LOCKUPS: readonly { number: number; name: string; file: string; smallest: string }[] =

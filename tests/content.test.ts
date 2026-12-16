@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
-import { CHARITY, CONTACT, LOCKUPS, LOGO_COLOURS, PALETTE } from "../scripts/brand.ts";
+import { CHARITY, CONTACT, LOCKUPS, LOGO_COLOURS, PALETTE, swatchFile } from "../scripts/brand.ts";
 import { logoWidth } from "../scripts/guide.ts";
 import { readPages } from "../scripts/pages.ts";
 
@@ -103,11 +103,32 @@ test("no page holds the two rules the owner dropped", async () => {
 });
 
 test("no page names a colour outside the brand's", async () => {
-  const brand = new Set([...PALETTE.map((colour) => colour.hex), ...LOGO_COLOURS]);
+  const brand = new Set([
+    ...PALETTE.map((colour) => colour.hex),
+    ...LOGO_COLOURS.map((colour) => colour.hex),
+  ]);
   for (const page of await readPages(PAGES)) {
     for (const [hex] of page.markdown.matchAll(/#[0-9a-f]{6}\b/gi)) {
       assert.ok(brand.has(hex.toLowerCase()), `${page.file} names ${hex}`);
     }
+  }
+});
+
+test("the colour page shows each colour's swatch right after its name, and its hex right after that", async () => {
+  const colour = (await readPages(PAGES)).find((page) => page.slug === "colour")?.markdown ?? "";
+  const sections = colour.split(/^#{2,3} /m);
+  const colours = [...PALETTE, ...LOGO_COLOURS];
+  assert.equal(
+    colour.split("![").length - 1,
+    colours.length,
+    "the page's pictures are the colours' swatches",
+  );
+  for (const { name, hex } of colours) {
+    const section = sections.find((entry) => entry.startsWith(`${name}\n`));
+    const picture = `![${name} swatch](../${swatchFile(name)})`;
+    assert.ok(section?.startsWith(`${name}\n\n${picture}\n\n`), `${name}'s swatch comes first`);
+    const after = section?.slice(`${name}\n\n${picture}\n\n`.length) ?? "";
+    assert.ok(after.split("\n\n")[0]?.includes(hex), `${name}'s hex comes right after its swatch`);
   }
 });
 

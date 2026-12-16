@@ -3,7 +3,7 @@ import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:f
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { LOGO_PACK, LOGO_ZIP } from "../scripts/brand.ts";
+import { LOGO_PACK, LOGO_ZIP, SWATCHES } from "../scripts/brand.ts";
 import { type BuildDeps, runBuild } from "../scripts/build.ts";
 import {
   chromeArgs,
@@ -22,6 +22,7 @@ after(() => rm(SCRATCH, { recursive: true, force: true }));
 
 const LOGO_PNG = `${LOGO_PACK}/png/acces-logo-horizontal-1024.png`;
 const STACKED_PNG = `${LOGO_PACK}/png/acces-logo-stacked-1024.png`;
+const SWATCH_PNG = `${SWATCHES}/leaf-orange.png`;
 const HOME_HTML = [
   `<p><img src="../${LOGO_PNG}" alt="The ACCES logo" /></p>`,
   `<p>See <a href="downloads.md">Downloads</a>, <a href="kit:ACCES-brand-guide.pdf">the PDF</a> and the <a href="library:Guide">Guide library</a>.</p>`,
@@ -29,6 +30,11 @@ const HOME_HTML = [
 const LOGO_HTML = [
   `<p><img src="../${LOGO_PACK}/contact-sheet.png" alt="Contact sheet" /></p>`,
   `<p><img src="../${STACKED_PNG}" alt="Stacked" /></p>`,
+].join("\n");
+const COLOUR_HTML = [
+  "<h3>Leaf Orange</h3>",
+  `<p><img src="../${SWATCH_PNG}" alt="Leaf Orange swatch" /></p>`,
+  "<p>Hex #da572b.</p>",
 ].join("\n");
 
 interface Call {
@@ -81,7 +87,11 @@ function fakeTools(options: { pdf?: PdfOptions; failOn?: string } = {}) {
     if (file === options.failOn) {
       throw new ToolError("pandoc", 64);
     }
-    const html: Record<string, string> = { "pages/home.md": HOME_HTML, "pages/logo.md": LOGO_HTML };
+    const html: Record<string, string> = {
+      "pages/home.md": HOME_HTML,
+      "pages/logo.md": LOGO_HTML,
+      "pages/colour.md": COLOUR_HTML,
+    };
     return { stdout: html[file] ?? '<h2 id="x-one">One</h2>\n<p>Text.</p>' };
   };
   return { tool, calls };
@@ -151,6 +161,14 @@ test("the build converts each page, prints the PDF, makes the Word copy and stag
   assert.ok(print.includes(`<img src="${picture}" alt="The ACCES logo" style="width: 3.4in" />`));
   assert.ok(print.includes(`<img src="${stacked}" alt="Stacked" style="width: 1.8in" />`));
   assert.ok(word.includes(`<figure><img src="${stacked}" alt="Stacked" width="1.8in" /></figure>`));
+  const swatch = pdfReferences(out)({ kind: "repo", path: SWATCH_PNG }, "src");
+  assert.ok(
+    print.includes(`<img src="${swatch}" alt="Leaf Orange swatch" style="width: 2.5in" />`),
+  );
+  assert.ok(
+    word.includes(`<p><img src="${swatch}" alt="Leaf Orange swatch" width="2.5in" /></p>`),
+    "a swatch is an ordinary paragraph in the Word copy",
+  );
   const docx = calls.filter((call) => call.args.includes("--to=docx"));
   assert.equal(docx.length, 1);
   assert.deepEqual(
@@ -205,7 +223,7 @@ test("the build writes the preview and the page models", async () => {
     await readFile(join(preview, "preview.css"), "utf8"),
     await readFile(join(REPOSITORY, "guide", "preview.css"), "utf8"),
   );
-  const pictures = [LOGO_PNG, STACKED_PNG, `${LOGO_PACK}/contact-sheet.png`];
+  const pictures = [LOGO_PNG, STACKED_PNG, `${LOGO_PACK}/contact-sheet.png`, SWATCH_PNG];
   assert.deepEqual(
     (await readdir(join(preview, "images"))).sort(),
     pictures.map((path) => path.split("/").at(-1) ?? "").sort(),
@@ -227,6 +245,8 @@ test("the build writes the preview and the page models", async () => {
   assert.ok(!home.includes("brand:"));
   const logo = await readFile(join(preview, "logo.html"), "utf8");
   assert.ok(logo.includes('<img src="images/contact-sheet.png" alt="Contact sheet">'));
+  const colour = await readFile(join(preview, "colour.html"), "utf8");
+  assert.ok(colour.includes('<img src="images/leaf-orange.png" alt="Leaf Orange swatch">'));
 
   const json = await readFile(join(out, "sharepoint", "pages.json"), "utf8");
   const models: PageModel[] = JSON.parse(json);
@@ -246,8 +266,13 @@ test("the build writes the preview and the page models", async () => {
     path: `${LOGO_PACK}/contact-sheet.png`,
     alt: "Contact sheet",
   });
+  assert.deepEqual(models[2]?.blocks[1], {
+    kind: "image",
+    path: SWATCH_PNG,
+    alt: "Leaf Orange swatch",
+  });
   assert.ok(
-    lines.includes("Preview: preview/index.html and 7 more pages, 3 pictures"),
+    lines.includes("Preview: preview/index.html and 7 more pages, 4 pictures"),
     lines.join("\n"),
   );
   assert.ok(lines.includes("Page models: sharepoint/pages.json, 8 models"), lines.join("\n"));

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { LOGO_PACK } from "../scripts/brand.ts";
+import { LOGO_PACK, SWATCHES } from "../scripts/brand.ts";
 import { KIT, known, LIBRARIES, libraryPathOf, releaseUrl, repoUrl } from "../scripts/kit.ts";
 import { REPOSITORY } from "../scripts/tools.ts";
 
@@ -25,7 +25,7 @@ test("release names are unique and have no spaces", () => {
   assert.ok(KIT.every((file) => LIBRARIES.some((library) => library.name === file.library)));
 });
 
-test("a pack file belongs in Logos under acces-logo-pack/, and nothing else has a library path", () => {
+test("a pack file belongs in Logos under acces-logo-pack/; the ZIP, templates and Microsoft 365's logos have no library path", () => {
   assert.deepEqual(libraryPathOf(`${LOGO_PACK}/svg/acces-logo-mark.svg`), {
     library: "Logos",
     path: "acces-logo-pack/svg/acces-logo-mark.svg",
@@ -39,6 +39,16 @@ test("a pack file belongs in Logos under acces-logo-pack/, and nothing else has 
   assert.equal(libraryPathOf(LOGO_PACK), undefined);
   assert.equal(libraryPathOf("templates/ACCES letterhead.dotx"), undefined);
   assert.equal(libraryPathOf("assets/microsoft-365/acces-m365-topbar-logo.png"), undefined);
+});
+
+test("a swatch belongs in Guide under colour-swatches/, and no other file of assets/colours has a place", () => {
+  assert.deepEqual(libraryPathOf(`${SWATCHES}/leaf-orange.png`), {
+    library: "Guide",
+    path: "colour-swatches/leaf-orange.png",
+  });
+  assert.equal(libraryPathOf(SWATCHES), undefined);
+  assert.equal(libraryPathOf(`${SWATCHES}/`), undefined);
+  assert.equal(libraryPathOf("assets/colours-old/leaf-orange.png"), undefined);
 });
 
 test("people outside ACCES find the same files on GitHub", () => {

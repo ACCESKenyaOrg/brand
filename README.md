@@ -38,6 +38,7 @@ be merged until they pass.
 | --- | --- |
 | `pages/` | The guide's eight pages, one Markdown file each. SharePoint shows them, and the PDF and the Word copy are made from them. |
 | `assets/logos/` | The logo pack: its folders, in `acces-logo-pack/`, and the same files as one ZIP, byte for byte as the designer made them, plus `png-on-white/`, each lockup PNG on a plain white background. |
+| `assets/colours/` | One small PNG swatch for each colour on the Colour page, named after it, such as `leaf-orange.png`. The Colour page shows them. |
 | `assets/microsoft-365/` | Microsoft 365's two top-bar logos. Never move them (section 9). |
 | `templates/` | The finished templates: the PowerPoint template, the two letterheads and the two email signatures, named as SharePoint shows them. |
 | `guide/` | How the PDF and the Word copy look: the PDF's stylesheet (`print.css`), the preview's (`preview.css`), the Word copy's styles (`reference.docx`), and the PDF's two fonts with their licences (`fonts/`). |
@@ -132,8 +133,8 @@ and the problem (section 6).
 
   A link can't point to a place inside a page (`#`), or start with `/`.
 
-- **Pictures:** only the logo pack's own files, each in a paragraph of its own, with alt text that
-  says what it shows:
+- **Pictures:** only the logo pack's own files and the colour swatches in `assets/colours/`, each in
+  a paragraph of its own, with alt text that says what it shows:
 
   ```markdown
   ![The ACCES logo, stacked](../assets/logos/acces-logo-pack/png/acces-logo-stacked-1024.png)
@@ -182,6 +183,11 @@ and the problem (section 6).
   `assets/logos/acces-logo-pack.zip` together, with a `png-on-white/` file for every lockup PNG:
   the checks compare the two, and look for each twin.
 
+- **The colour swatches follow the colours.** Each PNG in `assets/colours/` is its colour inside a
+  thin Warm Slate border, made by `scripts/swatch.ts` from the hex codes in `scripts/brand.ts`. If
+  a colour changes, a developer remakes its swatch. The checks compare each swatch with its colour,
+  and fail if one is wrong, missing or extra.
+
 ## 4. Publishing: what a publish does
 
 **Publish the brand guide** (`.github/workflows/brand.yml`) runs on each pull request and each merge
@@ -202,7 +208,7 @@ and whenever you select **Run workflow**. It has three jobs.
       | --- | --- |
       | Logos | `acces-logo-pack.zip`, and the pack's folders, in `acces-logo-pack/`: `svg/`, `pdf/`, `png/` (transparent), `png-on-white/` (the same PNGs on white) and `social/`, with the pack's README and contact sheet |
       | Templates | `ACCES presentation.potx`, `ACCES letterhead.dotx` and `ACCES Foundation letterhead.dotx`, and in `Email signatures/`, `ACCES email signature.html` and `ACCES Foundation email signature.html` |
-      | Guide | `ACCES brand guide.pdf` and `ACCES brand guide.docx` |
+      | Guide | `ACCES brand guide.pdf` and `ACCES brand guide.docx`, and in `colour-swatches/`, the PNG swatches the Colour page shows |
 
    3. makes or updates the eight pages in **Site Pages**, and publishes each one: `brand-home.aspx`,
       `brand-logo.aspx`, `brand-colour.aspx`, `brand-type.aspx`, `brand-writing.aspx`,
@@ -541,13 +547,13 @@ stranger's pull request wait for you before it runs at all.
    - Templates: https://acceskenya.sharepoint.com/sites/BrandGuide/Templates (made by the publisher)
    - Guide: https://acceskenya.sharepoint.com/sites/BrandGuide/Guide (made by the publisher)
 
-   Files uploaded: 144
+   Files uploaded: 159
 
    SharePoint pages: published (8)
    ```
 
    "already there" in place of "made by the publisher" means the library was made by hand (part 4).
-   The number of files grows if the logo pack does.
+   The number of files grows if the logo pack or the colours do.
 
 3. Check the site:
    1. Open <https://acceskenya.sharepoint.com/sites/BrandGuide/SitePages/brand-home.aspx>.

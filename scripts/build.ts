@@ -17,7 +17,7 @@ import {
   pngInches,
   printHtml,
   type RenderedPage,
-  sizeLogos,
+  sizePictures,
   wordHtml,
 } from "./guide.ts";
 import { KIT, known } from "./kit.ts";
@@ -112,7 +112,7 @@ async function convertPages(
   return { pages, models, updated: formatUpdated(date.trim()) };
 }
 
-/** The pages for the Word copy: lockups at their printed widths, any other picture too big for a Word page smaller. */
+/** The pages for the Word copy: logos and swatches at their printed widths, any other picture too big for a Word page smaller. */
 async function wordPages(pages: RenderedPage[], guide: string): Promise<RenderedPage[]> {
   const sizes = new Map<string, PictureSize | undefined>();
   for (const src of new Set(pages.flatMap((page) => pictureSources(page.html)))) {
@@ -125,7 +125,7 @@ async function wordPages(pages: RenderedPage[], guide: string): Promise<Rendered
   }
   return pages.map((page) => ({
     ...page,
-    html: fitPictures(sizeLogos(page.html, "word"), (src) => sizes.get(src)),
+    html: fitPictures(sizePictures(page.html, "word"), (src) => sizes.get(src)),
   }));
 }
 
