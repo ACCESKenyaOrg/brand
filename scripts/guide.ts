@@ -74,7 +74,10 @@ export function printHtml(input: {
     .map((page) => `<li><a href="#page-${page.slug}">${escapeHtml(page.title)}</a></li>`)
     .join("\n");
   const pages = input.pages
-    .map((page) => `<section class="page">\n${pageHtml(page)}\n</section>`)
+    .map((page) => {
+      const html = sizeLogos(page.html, "print");
+      return `<section class="page">\n${pageHtml({ ...page, html })}\n</section>`;
+    })
     .join("\n");
   return `<!doctype html>
 <html lang="en-CA">
@@ -109,8 +112,17 @@ ${pages}
 `;
 }
 
-/** The same pages as the PDF, without the cover or the fonts: pandoc adds the contents. */
+/**
+ * The same pages as the PDF, without the cover or the fonts: pandoc adds the contents. A picture
+ * alone in its paragraph is made a figure, so pandoc gives it the Word style Figure, which keeps a
+ * logo's clear space (`guide/reference.docx`).
+ */
 export function wordHtml(pages: RenderedPage[]): string {
+  const body = pages
+    .map((page) =>
+      pageHtml({ ...page, html: page.html.replace(PICTURE_PARAGRAPH, "<figure>$1</figure>") }),
+    )
+    .join("\n");
   return `<!doctype html>
 <html lang="en-CA">
 <head>
@@ -118,7 +130,7 @@ export function wordHtml(pages: RenderedPage[]): string {
 <title>${TITLE}</title>
 </head>
 <body>
-${pages.map(pageHtml).join("\n")}
+${body}
 </body>
 </html>
 `;
@@ -169,11 +181,49 @@ export function pngSize(bytes: Uint8Array): PictureSize | undefined {
 }
 
 const PICTURE = /<img\s([^>]*?)\s*\/?>/gi;
+const PICTURE_PARAGRAPH = /<p>\s*(<img\s[^>]*?\s*\/?>)\s*<\/p>/gi;
 const SOURCE = /(?:^|\s)src="([^"]*)"/i;
+const SIZED = /(?:^|\s)(?:width|height|style)=/i;
 
 /** The `src` of each picture in the HTML. */
 export function pictureSources(html: string): string[] {
   return [...html.matchAll(PICTURE)].flatMap((match) => SOURCE.exec(match[1] ?? "")?.[1] ?? []);
+}
+
+/**
+ * The width in inches a lockup of the pack prints at, in the PDF and the Word copy; nothing for any
+ * other picture. A logo keeps clear space of a fifth of its leaf's width, and the leaf is as wide
+ * as a stacked logo or a leaf mark, so these print at 1.8 in (0.36 in of clear space, and wider than
+ * any of their smallest widths). The horizontal logos' leaf is under 0.4 of their width: the 1024 px
+ * files print at their own size at the pack's 300 dpi, 3.4 in, and the tagline logo, whose
+ * 1024 px file is 86.7 mm wide against a smallest width of 87 mm, from its 2048 px file at 4 in.
+ * The clear space around a picture is 0.45 in, in `guide/print.css` and `guide/reference.docx`.
+ */
+export function logoWidth(src: string): number | undefined {
+  const logo = /(?:^|\/)acces-logo-pack\/png\/acces-logo-([a-z0-9-]+)-(\d+)\.png$/.exec(src);
+  if (logo === null) {
+    return undefined;
+  }
+  if (!/(?:^|-)horizontal$/.test(logo[1] ?? "")) {
+    return 1.8;
+  }
+  return logo[2] === "2048" ? 4 : 3.4;
+}
+
+/**
+ * Gives each of the pack's lockups its printed width (`logoWidth`): as a style for Chrome, which
+ * doesn't read inches in `width`, and as `width` for pandoc, which doesn't read the style.
+ */
+export function sizeLogos(html: string, target: "print" | "word"): string {
+  return html.replace(PICTURE, (tag: string, attributes: string) => {
+    const src = SOURCE.exec(attributes)?.[1];
+    const width = src === undefined ? undefined : logoWidth(src);
+    if (width === undefined || SIZED.test(attributes)) {
+      return tag;
+    }
+    const size = target === "print" ? `style="width: ${width}in"` : `width="${width}in"`;
+    return `<img ${attributes} ${size} />`;
+  });
 }
 
 /**

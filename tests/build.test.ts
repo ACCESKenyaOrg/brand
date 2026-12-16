@@ -20,11 +20,15 @@ const SCRATCH = join(REPOSITORY, "dist", "build-test");
 after(() => rm(SCRATCH, { recursive: true, force: true }));
 
 const LOGO_PNG = `${LOGO_PACK}/png/acces-logo-horizontal-1024.png`;
+const STACKED_PNG = `${LOGO_PACK}/png/acces-logo-stacked-1024.png`;
 const HOME_HTML = [
   `<p><img src="../${LOGO_PNG}" alt="The ACCES logo" /></p>`,
   `<p>See <a href="downloads.md">Downloads</a>, <a href="kit:ACCES-brand-guide.pdf">the PDF</a> and the <a href="library:Guide">Guide library</a>.</p>`,
 ].join("\n");
-const LOGO_HTML = `<p><img src="../${LOGO_PACK}/contact-sheet.png" alt="Contact sheet" /></p>`;
+const LOGO_HTML = [
+  `<p><img src="../${LOGO_PACK}/contact-sheet.png" alt="Contact sheet" /></p>`,
+  `<p><img src="../${STACKED_PNG}" alt="Stacked" /></p>`,
+].join("\n");
 
 interface Call {
   tool: ToolName;
@@ -134,11 +138,15 @@ test("the build converts each page, prints the PDF, makes the Word copy and stag
   assert.ok(word.includes('href="#page-downloads"'));
   assert.ok(!word.includes("@font-face"));
   const sheet = pdfReferences(out)({ kind: "repo", path: `${LOGO_PACK}/contact-sheet.png` }, "src");
+  const stacked = pdfReferences(out)({ kind: "repo", path: STACKED_PNG }, "src");
   assert.ok(print.includes(`<img src="${sheet}" alt="Contact sheet" />`));
   assert.match(
     word,
     new RegExp(`<img src="${sheet}" alt="Contact sheet" width="[\\d.]+in" height="[\\d.]+in" />`),
   );
+  assert.ok(print.includes(`<img src="${picture}" alt="The ACCES logo" style="width: 3.4in" />`));
+  assert.ok(print.includes(`<img src="${stacked}" alt="Stacked" style="width: 1.8in" />`));
+  assert.ok(word.includes(`<figure><img src="${stacked}" alt="Stacked" width="1.8in" /></figure>`));
   const docx = calls.filter((call) => call.args.includes("--to=docx"));
   assert.equal(docx.length, 1);
   assert.deepEqual(

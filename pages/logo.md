@@ -105,8 +105,6 @@ Foundation to the right). Use them on anything from the Foundation, such as its 
 material about legacy gifts. The same rules apply: smallest widths, clear space, light grounds
 only, never recoloured.
 
-![The ACCES Foundation logo: the dark acacia tree in front of the orange maple leaf, with ACCES and FOUNDATION to the right](../assets/logos/acces-logo-pack/png/acces-logo-foundation-horizontal-1024.png)
-
 ## Which format where
 
 - **Microsoft Office and SharePoint:** PNG, or SVG. Use a PNG at least as wide as you show it; the
@@ -130,8 +128,50 @@ only, never recoloured.
   starts at 512, because 256 is below its smallest width. The two leaf-only marks also come as
   squares, from 64 to 512 px.
 - **social:** two profile squares, one on white and one on Peach 50.
-- **contact-sheet.png:** every lockup at a glance, as below.
+- **contact-sheet.png:** every lockup, the clear space and the rules on one sheet.
 
-## Every logo at a glance
+## Every logo
 
-![The logo pack's contact sheet: all ten lockups on white and on Peach 50, the clear-space example, the squares, the favicons, the social squares and the rules](../assets/logos/acces-logo-pack/contact-sheet.png)
+Here are all ten lockups, each from the pack's own file. The pack also has
+[contact-sheet.png](../assets/logos/acces-logo-pack/contact-sheet.png), which shows them all on one
+sheet, with the clear space and the rules.
+
+### 1 ACCES underneath
+
+![Lockup 1, ACCES underneath: the acacia tree in front of the maple leaf, with the word ACCES below](../assets/logos/acces-logo-pack/png/acces-logo-stacked-1024.png)
+
+### 2 ACCES to the right
+
+![Lockup 2, ACCES to the right: the acacia tree in front of the maple leaf, with the word ACCES to the right](../assets/logos/acces-logo-pack/png/acces-logo-horizontal-1024.png)
+
+### 3 Full name underneath
+
+![Lockup 3, Full name underneath: the tree and leaf, with African Canadian Continuing Education Society below](../assets/logos/acces-logo-pack/png/acces-logo-name-stacked-1024.png)
+
+### 4 Full name to the right
+
+![Lockup 4, Full name to the right: the tree and leaf, with African Canadian Continuing Education Society to the right](../assets/logos/acces-logo-pack/png/acces-logo-name-horizontal-1024.png)
+
+### 5 ACCES est. 1993
+
+![Lockup 5, ACCES est. 1993: the tree and leaf, with the word ACCES and est. 1993 below](../assets/logos/acces-logo-pack/png/acces-logo-est1993-stacked-1024.png)
+
+### 6 ACCES and tagline
+
+![Lockup 6, ACCES and tagline: the tree and leaf, with the word ACCES to the right and the tagline beneath it](../assets/logos/acces-logo-pack/png/acces-logo-tagline-horizontal-2048.png)
+
+### 7 Faded leaf, no words
+
+![Lockup 7, Faded leaf, no words: the acacia tree in front of the faded orange maple leaf, with no words](../assets/logos/acces-logo-pack/png/acces-logo-mark-1024.png)
+
+### 8 Flat leaf, no words
+
+![Lockup 8, Flat leaf, no words: the acacia tree in front of a solid orange maple leaf, with no words](../assets/logos/acces-logo-pack/png/acces-logo-mark-flat-1024.png)
+
+### 9 ACCES Foundation underneath
+
+![Lockup 9, ACCES Foundation underneath: the tree and leaf, with ACCES and FOUNDATION below](../assets/logos/acces-logo-pack/png/acces-logo-foundation-stacked-1024.png)
+
+### 10 ACCES Foundation to the right
+
+![Lockup 10, ACCES Foundation to the right: the tree and leaf, with ACCES and FOUNDATION to the right](../assets/logos/acces-logo-pack/png/acces-logo-foundation-horizontal-1024.png)

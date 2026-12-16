@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
 import { CHARITY, CONTACT, LOCKUPS, LOGO_COLOURS, PALETTE } from "../scripts/brand.ts";
+import { logoWidth } from "../scripts/guide.ts";
 import { readPages } from "../scripts/pages.ts";
 
 const PAGES = join(import.meta.dirname, "..", "pages");
@@ -95,4 +96,50 @@ test("no page names a colour outside the brand's", async () => {
       assert.ok(brand.has(hex.toLowerCase()), `${page.file} names ${hex}`);
     }
   }
+});
+
+/** A lockup's smallest width in millimetres: its mm, or its px at 96 to the inch. */
+function smallestMillimetres(smallest: string): number {
+  const mm = /([\d.]+) mm/.exec(smallest)?.[1];
+  const px = /([\d.]+) px/.exec(smallest)?.[1];
+  return mm === undefined ? (Number(px) * 25.4) / 96 : Number(mm);
+}
+
+test("the logo page shows each lockup from the pack's own PNG, alone, at or above its smallest width", async () => {
+  const logo = (await readPages(PAGES)).find((page) => page.slug === "logo")?.markdown ?? "";
+  const lines = logo.split("\n");
+  const alone = lines.flatMap((line, index) => {
+    const picture = /^!\[([^\]]*)\]\(([^)\s]*)\)$/.exec(line);
+    const isAlone = lines[index - 1] === "" && lines[index + 1] === "";
+    return picture === null || !isAlone ? [] : [{ alt: picture[1] ?? "", src: picture[2] ?? "" }];
+  });
+  assert.equal(
+    alone.length,
+    logo.split("![").length - 1,
+    "every picture is alone in its paragraph",
+  );
+  assert.equal(alone.length, LOCKUPS.length, "the page's pictures are the ten lockups");
+  for (const lockup of LOCKUPS) {
+    // The tagline lockup's 1024 px file is 86.7 mm wide at 300 dpi, under its 87 mm smallest width.
+    const size = lockup.file === "acces-logo-tagline-horizontal" ? 2048 : 1024;
+    const src = `../assets/logos/acces-logo-pack/png/${lockup.file}-${size}.png`;
+    const picture = alone.filter((entry) => entry.src === src);
+    assert.equal(picture.length, 1, `${lockup.name} is shown once, from ${src}`);
+    assert.ok(picture[0]?.alt.startsWith(`Lockup ${lockup.number}, ${lockup.name}`), lockup.name);
+    assert.ok(
+      logo.includes(`### ${lockup.number} ${lockup.name}\n\n![`),
+      `${lockup.name}'s heading`,
+    );
+    const width = logoWidth(src);
+    assert.ok(
+      (width ?? 0) * 25.4 >= smallestMillimetres(lockup.smallest),
+      `${lockup.name} prints ${width} in wide, under ${lockup.smallest}`,
+    );
+  }
+});
+
+test("the contact sheet is a link to its file, not a picture", async () => {
+  const logo = (await readPages(PAGES)).find((page) => page.slug === "logo")?.markdown ?? "";
+  assert.ok(logo.includes("](../assets/logos/acces-logo-pack/contact-sheet.png)"));
+  assert.doesNotMatch(logo, /!\[[^\]]*\]\([^)]*contact-sheet/);
 });

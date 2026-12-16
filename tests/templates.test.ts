@@ -318,6 +318,16 @@ test("the guide's Word styles use Segoe UI headings, Aptos text and Deep Leaf li
   assert.equal(wordStyle(facts, "Hyperlink").colour, DEEP_LEAF);
 });
 
+test("the guide's Figure style keeps a logo's clear space above and below a picture", async () => {
+  const facts = await readOffice(REFERENCE);
+  const styles = facts.parts.find((part) => part.name === "word/styles.xml")?.text ?? "";
+  const figure = styles.match(/<w:style\b[^>]*w:styleId="Figure"[^>]*>[\s\S]*?<\/w:style>/)?.[0];
+  const spacing = /<w:spacing w:before="(\d+)" w:after="(\d+)"/.exec(figure ?? "");
+  // The widest leaf the guide prints is 1.8 in, so a fifth of it, 0.36 in, is 518 twips.
+  assert.ok(Number(spacing?.[1]) >= 518, "space before a figure");
+  assert.ok(Number(spacing?.[2]) >= 518, "space after a figure");
+});
+
 test("the guide's Word styles hold no private details and name no person", async () => {
   const bytes = await readFile(REFERENCE);
   assert.deepEqual(officePrivacyProblems(bytes), []);

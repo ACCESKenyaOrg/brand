@@ -7,6 +7,7 @@ import {
   chromeArgs,
   fitPictures,
   formatUpdated,
+  logoWidth,
   type PictureSize,
   pandocDocxArgs,
   pandocPageArgs,
@@ -16,6 +17,7 @@ import {
   pngSize,
   printHtml,
   type RenderedPage,
+  sizeLogos,
   wordHtml,
 } from "../scripts/guide.ts";
 import { REPOSITORY } from "../scripts/tools.ts";
@@ -125,6 +127,53 @@ test("the Word copy has the pages without the cover or the fonts", () => {
   );
   assert.ok(html.includes('<h1 id="page-home">ACCES brand guide</h1>'));
   assert.ok(html.includes("<p>The logo page.</p>"));
+});
+
+test("a picture alone in its paragraph is a figure in the Word copy, and a picture in a line of text isn't", () => {
+  const html = wordHtml([
+    {
+      slug: "x",
+      title: "X",
+      order: 1,
+      html: '<p><img src="a.png" alt="A" /></p>\n<p>Text <img src="b.png" alt="B" /> more</p>',
+    },
+  ]);
+  assert.ok(html.includes('<figure><img src="a.png" alt="A" /></figure>'));
+  assert.ok(html.includes('<p>Text <img src="b.png" alt="B" /> more</p>'));
+});
+
+test("each lockup of the pack prints at its own width, in the PDF and in the Word copy", () => {
+  const pack = "../../assets/logos/acces-logo-pack";
+  const widths: [string, number][] = [
+    ["png/acces-logo-stacked-1024.png", 1.8],
+    ["png/acces-logo-name-stacked-1024.png", 1.8],
+    ["png/acces-logo-mark-1024.png", 1.8],
+    ["png/acces-logo-mark-flat-1024.png", 1.8],
+    ["png/acces-logo-horizontal-1024.png", 3.4],
+    ["png/acces-logo-name-horizontal-1024.png", 3.4],
+    ["png/acces-logo-foundation-horizontal-1024.png", 3.4],
+    ["png/acces-logo-tagline-horizontal-2048.png", 4],
+  ];
+  for (const [file, width] of widths) {
+    assert.equal(logoWidth(`${pack}/${file}`), width, file);
+  }
+  assert.equal(logoWidth(`${pack}/contact-sheet.png`), undefined);
+  assert.equal(logoWidth(`${pack}/svg/acces-logo-stacked.svg`), undefined);
+  assert.equal(logoWidth("../photo.png"), undefined);
+
+  const html = [
+    `<p><img src="${pack}/png/acces-logo-stacked-1024.png" alt="Stacked" /></p>`,
+    '<p><img src="../photo.png" alt="Photo" /></p>',
+    `<p><img src="${pack}/png/acces-logo-mark-1024.png" alt="Mark" width="50%" /></p>`,
+  ].join("\n");
+  assert.deepEqual(sizeLogos(html, "print").split("\n"), [
+    `<p><img src="${pack}/png/acces-logo-stacked-1024.png" alt="Stacked" style="width: 1.8in" /></p>`,
+    '<p><img src="../photo.png" alt="Photo" /></p>',
+    `<p><img src="${pack}/png/acces-logo-mark-1024.png" alt="Mark" width="50%" /></p>`,
+  ]);
+  assert.ok(sizeLogos(html, "word").includes('alt="Stacked" width="1.8in" />'));
+  const printed = printHtml({ ...INPUT, pages: [{ slug: "x", title: "X", order: 1, html }] });
+  assert.ok(printed.includes('alt="Stacked" style="width: 1.8in" />'));
 });
 
 test("the cover says when the guide was updated", () => {

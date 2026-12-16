@@ -167,9 +167,13 @@ img {
   break-inside: avoid;
 }
 
-/* The logo's 1024 px files are tagged 300 dpi, so they print 3.4 in wide. */
-img[src$="-1024.png"] {
-  width: 3.4in;
+/*
+ * A logo keeps clear space on every side: at least a fifth of its leaf's width. The widest leaf the
+ * guide prints is 1.8 in (a stacked logo, see logoWidth in scripts/guide.ts), so 0.36 in; 0.45 in
+ * above and below covers it, and the margins join the ones of the paragraph or heading next to it.
+ */
+img[src*="/acces-logo-pack/png/"] {
+  margin: 0.45in 0;
 }
 
 /* The pages: each starts on a new sheet, under a short orange bar. */
