@@ -1,10 +1,12 @@
 // Reads the facts the template tests check from an Office file (.potx, .pptx, .dotx, .docx), on
-// Node's built-ins alone. It reads the parts' XML with regular expressions, which is enough for
-// files Office and our scratch tools write. Errors name what's missing, never a value from the file.
+// Node's built-ins alone, and checks it for private details. It reads the parts' XML with regular
+// expressions, which is enough for files Office and our scratch tools write. Errors name what's
+// missing, never a value from the file.
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join, posix } from "node:path";
 import { LOGO_PACK, type ThemeSlot } from "./brand.ts";
+import { privacyProblems } from "./privacy.ts";
 import { zipEntries, zipEntryBytes } from "./zip.ts";
 
 export interface OfficeFacts {
@@ -21,8 +23,10 @@ export interface OfficeFacts {
   fontsNamed: string[];
   /** A `ppt/fonts/` or `word/fonts/` part, `<p:embeddedFontLst>` or `<w:embedTrueTypeFonts>`. */
   embedsFonts: boolean;
-  /** Every part that isn't XML: pictures, thumbnails and anything else. */
+  /** Every part that isn't XML: pictures, the thumbnail and anything else. */
   media: { part: string; sha256: string }[];
+  /** The target of the package's `metadata/thumbnail` relationship (File → New's picture), or "". */
+  thumbnail: string;
   /** Every `a:t` and `w:t`, one per line. */
   text: string;
   properties: { creator: string; lastModifiedBy: string };
@@ -30,7 +34,7 @@ export interface OfficeFacts {
   pageSize: { width: number; height: number };
   /** The slide layouts' names, in the slide masters' order (PowerPoint only). */
   layouts: string[];
-  /** Every XML part, for the privacy check. */
+  /** Every XML part. */
   parts: { name: string; text: string }[];
 }
 
@@ -52,6 +56,19 @@ const RUN_FONT_ATTRIBUTES = ["w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"];
 const REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const OFFICE_DOCUMENT = `${REL}/officeDocument`;
 const THEME = `${REL}/theme`;
+const THUMBNAIL = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail";
+// Where Office keeps authors, comments, sensitivity labels and custom properties (SharePoint's
+// metadata among them): the parts that carry account, site and tenant IDs. A template needs none.
+const PRIVATE_PARTS: readonly RegExp[] = [
+  /^docProps\/custom\.xml$/i,
+  /^customXml\//i,
+  /^docMetadata\/LabelInfo\.xml$/i,
+  /^ppt\/authors\.xml$/i,
+  /^ppt\/commentAuthors\.xml$/i,
+  /^ppt\/comments\//i,
+  /^word\/people\.xml$/i,
+  /^word\/comments[^/]*\.xml$/i,
+];
 const ENTITIES: Record<string, string> = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
 
 function decode(text: string): string {
@@ -242,6 +259,7 @@ export function inspectOffice(bytes: Uint8Array): OfficeFacts {
           /<w:embedTrueTypeFonts(?![^>]*w:val="(?:0|false|off)")/.test(part.text),
       ),
     media: pkg.media,
+    thumbnail: pkg.target("", THUMBNAIL) ?? "",
     text: parts
       .flatMap((part) => [...contents(part.text, "a:t"), ...contents(part.text, "w:t")])
       .join("\n"),
@@ -259,6 +277,23 @@ export function inspectOffice(bytes: Uint8Array): OfficeFacts {
     layouts,
     parts,
   };
+}
+
+/**
+ * An Office file's privacy check. No part may be one where Office keeps authors, comments, labels
+ * or custom properties, and every XML part is checked for emails and phones as `privacyProblems`
+ * does. GUIDs elsewhere are Office's own structural IDs (fields, shapes, theme families, table
+ * styles), so they're allowed. One entry per finding, named by its part; never the value found.
+ */
+export function officePrivacyProblems(bytes: Uint8Array): string[] {
+  const pkg = new Package(bytes);
+  const refused = [...pkg.names]
+    .filter((name) => PRIVATE_PARTS.some((pattern) => pattern.test(name)))
+    .map((name) => `${name}: a part for authors, comments, labels or custom properties`);
+  const found = [...pkg.xml].flatMap(([name, text]) =>
+    privacyProblems(text, { ids: false }).map((problem) => `${name}, ${problem}`),
+  );
+  return [...refused, ...found];
 }
 
 /** sha256 (hex) → the file's `/` path inside the pack, for every file under LOGO_PACK. */

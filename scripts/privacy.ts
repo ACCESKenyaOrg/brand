@@ -34,8 +34,11 @@ const TEXT_EXTENSIONS = new Set([
 ]);
 const TEXT_NAMES = new Set([".gitignore", ".gitattributes", ".nvmrc"]);
 
-/** One entry per finding, as `line N: <what>`. The value found is never in the entry. */
-export function privacyProblems(text: string): string[] {
+/**
+ * One entry per finding, as `line N: <what>`. The value found is never in the entry. `ids: false`
+ * leaves GUIDs out, for Office files, whose GUIDs are structural (see `officePrivacyProblems`).
+ */
+export function privacyProblems(text: string, { ids = true }: { ids?: boolean } = {}): string[] {
   const problems: string[] = [];
   for (const [index, line] of text.split(/\r?\n/).entries()) {
     const at = `line ${index + 1}: `;
@@ -49,7 +52,7 @@ export function privacyProblems(text: string): string[] {
         problems.push(`${at}a phone number other than +1 604 688 4880`);
       }
     }
-    for (const match of line.matchAll(ID)) {
+    for (const match of ids ? line.matchAll(ID) : []) {
       if (match[0].toLowerCase() !== IMAGE_WEB_PART_TYPE) {
         problems.push(`${at}an ID that isn't a Microsoft web part type`);
       }
