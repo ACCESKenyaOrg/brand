@@ -252,11 +252,12 @@ request can't reach SharePoint or the Release.
 
 ## 5. The owner's steps
 
-> **Still to do: B4, step 1, part 4, and B4, step 4.** Part 4 makes a pull request from someone
-> outside ACCESKenyaOrg wait for your approval before its checks run. While you're on that page,
-> check part 2 too: if it lists the actions allowed, the list must include
+> **Still to do: B4, step 1, part 4; B4, step 4; and B8.** Part 4 makes a pull request from
+> someone outside ACCESKenyaOrg wait for your approval before its checks run. While you're on that
+> page, check part 2 too: if it lists the actions allowed, the list must include
 > `actions/download-artifact@*`. Step 4 stops anyone merging a pull request into `main` before its
-> checks pass. Everything else in B1–B4 was done on 2026-12-15.
+> checks pass. B8 waits for steps that work without Windows (B8 says why). Everything else in B1–B4
+> was done on 2026-12-15, and B6 and B7 on 2026-12-31.
 
 B1–B4 come before the first publish, about 35 minutes in all. They're written in full, for the
 record and in case one must be done again. B5–B8 come after the first publish, about 30 minutes in
@@ -650,6 +651,8 @@ stranger's pull request wait for you before it runs at all.
 
 #### B6. Make the guide's home the site's home page (about 2 minutes)
 
+Done on 2026-12-31: `brand-home.aspx` is the site's home page.
+
 Only if the pages were published (B5).
 
 1. On the site, select the gear (**Settings**), then **Site contents**, then **Site Pages**.
@@ -666,6 +669,8 @@ The site's old home page stays in **Site Pages**, as the publisher never deletes
 delete it by hand.
 
 #### B7. The colours in the Brand Center (about 10 minutes)
+
+Done on 2026-12-31. Step 4 is written as the theme designer really works.
 
 1. Open <https://acceskenya.sharepoint.com/sites/BrandGuide/_layouts/15/BrandCenter.aspx>. As the
    site's owner (B1), you can manage the Brand Center.
@@ -698,20 +703,29 @@ delete it by hand.
 4. Make the theme:
    1. In the Brand Center, open its branding for **SharePoint** (not **Viva Connections**), and
       select **+ New theme**.
-   2. Select **+ Add color** for each of these six brand colours: Paper, Peach 50, Peach 100, Brand
-      Charcoal, Deep Leaf and Soft Leaf.
-   3. Select **+ New combination** four times, for these pairs, background then accent. In each
-      one, you can switch which colour is the background and which the accent.
-      1. Paper, with Deep Leaf
-      2. Peach 50, with Deep Leaf
-      3. Peach 100, with Deep Leaf
-      4. Brand Charcoal, with Soft Leaf
-   4. Name the theme `ACCES`, and save it.
+   2. Select **+ Add color** for each of these five brand colours, in this order: Deep Leaf, Peach
+      50, Peach 100, Brand Charcoal and Soft Leaf. The first colour you add becomes the theme's
+      primary colour, so Deep Leaf goes first. Paper can't be added: white is built in.
+   3. The designer makes two combinations with Paper for each colour, grouped under that colour.
+      Removing a colour's last combination removes the colour too, so add before you remove. Each
+      group ends with one combination, background then accent:
+      - Deep Leaf's group: Paper, with Deep Leaf (one of the two the designer made)
+      - Brand Charcoal's group: Paper, with Brand Charcoal (one of the two the designer made)
+      - Peach 50's group: Peach 50, with Deep Leaf (new)
+      - Peach 100's group: Peach 100, with Brand Charcoal (new)
+      - Soft Leaf's group: Brand Charcoal, with Soft Leaf (new)
+   4. In the Peach 50, Peach 100 and Soft Leaf groups, select **+ New combination** and make the
+      new one. In a combination, you can switch which colour is the background and which the
+      accent.
+   5. Remove all the other combinations, so only these five are left.
+   6. Name the theme `ACCES`, and save it.
 
-   SharePoint sets each pair's text colour itself, black or white, from the background. Leaf Orange
-   isn't an accent, because white text on it fails the contrast check at small sizes (the Colour
-   page). Brand fonts aren't used: they need a public CDN, which anyone on the internet can read
-   from, and Office uses Microsoft's own fonts anyway.
+   Peach 100 isn't paired with Deep Leaf. Deep Leaf on Peach 100 is 4.51:1, only just at the
+   contrast limit (the Colour page), and the designer's contrast check warns about it. SharePoint
+   sets each pair's text colour itself, black or white, from the background. Leaf Orange isn't an
+   accent, because white text on it fails the contrast check at small sizes (the Colour page). Brand
+   fonts aren't used: they need a public CDN, which anyone on the internet can read from, and Office
+   uses Microsoft's own fonts anyway.
 
 5. Use the theme on this site:
    1. On the Brand Guide site, select the gear (**Settings**), then **Change the look**, then
@@ -725,6 +739,11 @@ look**.
 #### B8. Templates in File → New, logos in the picture picker (about 15 minutes)
 
 A SharePoint administrator does this step, after B5.
+
+**Still open.** Steps 2–5 use Microsoft's SharePoint Online Management Shell, which runs only on
+Windows, and the owner has no Windows computer. The way that works on a Mac or Linux computer is
+PnP.PowerShell, run in PowerShell 7. PnP.PowerShell needs an app registration of its own in Entra.
+Its steps aren't written yet: tell the agent when you're ready for them.
 
 Register only `Templates` and `Logos`. **Don't register `Canva kits`** as an organization assets
 library: its kits are only for people who open the Brand Guide site, and they aren't Office
