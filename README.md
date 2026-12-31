@@ -13,8 +13,8 @@ and the publisher's own messages name them the same way.
 
 - **For everyone at ACCES:** the Brand Guide site in SharePoint,
   <https://acceskenya.sharepoint.com/sites/BrandGuide>. It has the guide's eight pages and four
-  libraries: Logos, Templates, Guide and Canva kits. Once B8 is done, the templates are also in
-  Office's **File → New**, and the logos in SharePoint's picture picker.
+  libraries: Logos, Templates, Guide and Canva kits. The templates are also in **File → New** in
+  Word and PowerPoint on your computer, and the logos in SharePoint's picture picker (B8).
 - **For everyone else** (designers, printers, our partners in Kakamega): the public brand kit,
   <https://github.com/ACCESKenyaOrg/brand/releases/latest>. It has the guide as a PDF and a Word
   file, the logo pack and the templates. Anyone can open it, with no account. It doesn't have the
@@ -179,7 +179,7 @@ and the problem (section 6).
      changes**.
   5. Select **Create pull request**.
   6. Once it's merged and published, add the new file to the `Templates` library's **+ New** menu
-     again (B8, "Until B8 is done").
+     again (B8, "The templates on the web, through + New").
 
   The checks test it: its author must be `ACCES`, with no other person and no company in its
   properties (**File → Info**); it uses only Segoe UI and Aptos, and embeds no font; its logos are
@@ -258,12 +258,11 @@ request can't reach SharePoint or the Release.
 
 ## 5. The owner's steps
 
-> **Still to do: B4, step 1, part 4; B4, step 4; and B8.** Part 4 makes a pull request from
-> someone outside ACCESKenyaOrg wait for your approval before its checks run. While you're on that
-> page, check part 2 too: if it lists the actions allowed, the list must include
+> **Still to do: B4, step 1, part 4, and B4, step 4.** Part 4 makes a pull request from someone
+> outside ACCESKenyaOrg wait for your approval before its checks run. While you're on that page,
+> check part 2 too: if it lists the actions allowed, the list must include
 > `actions/download-artifact@*`. Step 4 stops anyone merging a pull request into `main` before its
-> checks pass. B8 waits for steps that work without Windows (B8 says why). Everything else in B1–B4
-> was done on 2026-12-15, and B6 and B7 on 2026-12-31.
+> checks pass. Everything else in B1–B4 was done on 2026-12-15, and B6, B7 and B8 on 2026-12-31.
 
 B1–B4 come before the first publish, about 35 minutes in all. They're written in full, for the
 record and in case one must be done again. B5–B8 come after the first publish, about 30 minutes in
@@ -746,11 +745,12 @@ look**.
 
 A SharePoint administrator does this step, after B5.
 
-**Still open.** Steps 2–5 use Microsoft's SharePoint Online Management Shell, which runs only on
-Windows, and the owner has no Windows computer. The way that works on a Mac or Linux computer is
-PnP.PowerShell, run in PowerShell 7. PnP.PowerShell needs an app registration of its own in Entra.
-Its steps aren't written yet: tell the agent when you're ready for them. Until then, use the
-templates on the web (at the end of this step).
+Done on 2026-12-31, from the owner's Windows laptop: `Get-SPOOrgAssetsLibrary` lists `Templates`
+as `OfficeTemplateLibrary` and `Logos` as `ImageDocumentLibrary`, each with the private CDN.
+
+Steps 2–5 need Windows: the SharePoint Online Management Shell runs only there. (On a Mac or Linux
+computer, PnP.PowerShell in PowerShell 7 can do the same, but needs an app registration of its own
+in Entra; its steps aren't written.)
 
 Register only `Templates` and `Logos`. **Don't register `Canva kits`** as an organization assets
 library: its kits are only for people who open the Brand Guide site, and they aren't Office
@@ -770,13 +770,15 @@ templates or pictures to pick.
 2. Open Windows PowerShell 5.1: in the Start menu, type `Windows PowerShell` and open it (not
    PowerShell 7).
 
-3. Run these lines one at a time, as some ask a question first. If B5's summary gave other
-   addresses for the two libraries, put each one, in quotes, in place of `"$site/Templates"` or
-   `"$site/Logos"`.
+3. Check Microsoft's requirement first: **Everyone except external users** must have **Read** on
+   the Brand Guide site (B1, step 2 checks it). Then run these lines one at a time, as some ask a
+   question first. If B5's summary gave other addresses for the two libraries, put each one, in
+   quotes, in place of `"$site/Templates"` or `"$site/Logos"`.
 
    ```powershell
    Install-Module -Name Microsoft.Online.SharePoint.PowerShell -Scope CurrentUser
-   Connect-SPOService -Url https://acceskenya-admin.sharepoint.com
+   Update-Module -Name Microsoft.Online.SharePoint.PowerShell
+   Connect-SPOService -Url https://acceskenya-admin.sharepoint.com -UseSystemBrowser $true
    $site = 'https://acceskenya.sharepoint.com/sites/BrandGuide'
    Add-SPOOrgAssetsLibrary -LibraryUrl "$site/Templates" -OrgAssetType OfficeTemplateLibrary
    Add-SPOOrgAssetsLibrary -LibraryUrl "$site/Logos" -OrgAssetType ImageDocumentLibrary
@@ -785,8 +787,11 @@ templates or pictures to pick.
 
    - `Install-Module` may ask to install the NuGet provider, and whether to trust `PSGallery`: type
      `Y` and press Enter each time. If the module is already installed, skip that line.
-   - `Connect-SPOService` opens Microsoft's sign-in: sign in as a SharePoint or Global
-     Administrator.
+     `Update-Module` brings it up to date.
+   - `Connect-SPOService` opens Microsoft's sign-in in your web browser: sign in as a SharePoint or
+     Global Administrator. ACCES's administrator signs in with a passkey, so keep
+     `-UseSystemBrowser $true`: it lets you use one, including from your phone by its QR code.
+     Without it, Microsoft's old sign-in window opens, and it can't use passkeys.
    - If `Add-SPOOrgAssetsLibrary` asks to turn on a CDN (content delivery network) for the library,
      accept the private one it offers. **Never choose a public one**, and never add
      `-CdnType Public`: anyone on the internet can read a public CDN's files.
@@ -798,9 +803,10 @@ templates or pictures to pick.
 5. Close the session: run `Disconnect-SPOService`.
 
 6. Wait. Microsoft's conditions, as on the guide's Templates page:
-   - **Desktop apps:** Word and PowerPoint, with Microsoft 365 Apps version 2002 or later.
-   - **PowerPoint on the web:** only with an Office 365 E3 or E5 licence. There, the templates
-     aren't in the **New** menu: on PowerPoint's start page, select **Office Template Library**.
+   - **Desktop apps:** Word and PowerPoint, with Microsoft 365 Apps version 2002 or later. ACCES
+     is on Microsoft 365 Business Standard, which includes them, so **File → New** works there.
+   - **PowerPoint on the web:** no. Its **Office Template Library** needs an Office 365 E3 or E5
+     licence, which ACCES doesn't have.
    - **Word on the web:** never.
    - **Timing:** up to 24 hours before the templates appear.
    - People also need to be able to read ACCES's main SharePoint site,
@@ -811,10 +817,11 @@ templates or pictures to pick.
       presentation**. In Word, it shows the two letterheads.
    2. On a SharePoint page, adding a picture, **Your organization** shows the Logos library.
 
-**Until B8 is done: the templates on the web.** On 2026-12-31, the owner added the three Office
-templates to the `Templates` library's **+ New** menu. Anyone who can edit the site can start a
-document from one in a web browser (the guide's Templates page, "Using the templates on the web").
-Everyone else at ACCES can only read the site, so they don't see **+ New**.
+**The templates on the web, through + New.** On the web, the templates aren't in **File → New**
+for ACCES (step 6). Instead, on 2026-12-31, the owner added the three Office templates to the
+`Templates` library's **+ New** menu. Anyone who can edit the site can start a document from one in
+a web browser (the guide's Templates page, "Using the templates on the web"). Everyone else at
+ACCES can only read the site, so they don't see **+ New**.
 
 As the site's owner, to add a template to **+ New** again, for example after it changes:
 

@@ -17,8 +17,8 @@ Our templates already have the right logo, colours and fonts. Start from one whe
 
 ## In File → New
 
-Once our SharePoint administrator has set it up, the PowerPoint template and both letterheads
-appear in Office's **File → New**:
+Our PowerPoint template and both letterheads are in **File → New** in Word and PowerPoint on your
+computer:
 
 1. Open PowerPoint or Word on your computer.
 2. Select **File → New**.
@@ -27,11 +27,12 @@ appear in Office's **File → New**:
 
 Microsoft's conditions:
 
-- **Desktop apps:** Word and PowerPoint, with Microsoft 365 Apps version 2002 or later.
-- **PowerPoint on the web:** only with an Office 365 E3 or E5 licence. There, the templates aren't
-  in the **New** menu: on PowerPoint's start page, select **Office Template Library**.
-- **Word on the web:** never. Use Word on your computer. If you can edit the Brand Guide site, you
-  can also use the templates on the web (below).
+- **Desktop apps:** Word and PowerPoint, with Microsoft 365 Apps version 2002 or later. Our
+  Microsoft 365 Business Standard licence includes them.
+- **File → New on the web:** not for ACCES. PowerPoint on the web shows our organization's templates
+  only with an Office 365 E3 or E5 licence, which we don't have, and Word on the web never does. If
+  you can edit the Brand Guide site, you can still use them in your browser, through **+ New**
+  (below).
 - **Timing:** after setup, it can take up to 24 hours before the templates appear.
 
 ## Using the templates on the web
@@ -50,8 +51,8 @@ your web browser, without Word or PowerPoint on your computer:
    it before you type anything private: in the library, select **⋯** beside it, then **Move to**,
    and choose a folder.
 
-Most people at ACCES can only read the site, so they don't see **+ New**. Download the template
-instead.
+Most people at ACCES can only read the site, so they don't see **+ New**. Use **File → New** on your
+computer instead, or download the template.
 
 ## Or download them
 

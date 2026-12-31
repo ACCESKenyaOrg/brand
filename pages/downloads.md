@@ -31,8 +31,7 @@ The same files are in three libraries on the Brand Guide site in SharePoint:
 The site also has the [Canva kits](library:Canva%20kits) library, with our Canva kits. They aren't
 in the public brand kit: see [Templates](templates.md).
 
-Once our SharePoint administrator has set it up, the logos also appear under **Your organization**
-when you add a picture to a SharePoint page.
+The logos also appear under **Your organization** when you add a picture to a SharePoint page.
 
 ## For people outside ACCES
 
