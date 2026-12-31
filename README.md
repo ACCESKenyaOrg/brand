@@ -178,11 +178,17 @@ and the problem (section 6).
   4. Select **Create a new branch for this commit and start a pull request**, then **Propose
      changes**.
   5. Select **Create pull request**.
+  6. Once it's merged and published, add the new file to the `Templates` library's **+ New** menu
+     again (B8, "Until B8 is done").
 
   The checks test it: its author must be `ACCES`, with no other person and no company in its
   properties (**File → Info**); it uses only Segoe UI and Aptos, and embeds no font; its logos are
   the pack's own. If a check fails, ask a developer. The email signatures are web pages: ask a
   developer to change them.
+
+- **The Office templates were checked in real Office** on 2026-12-31, in Word and PowerPoint on
+  the web. Each of the three opened with no repair prompt, with the right logo, the ACCES details,
+  and Aptos and Segoe UI.
 
 - **The logo pack is the designer's.** Never edit a logo. The designer's logo files are unchanged.
   On 16 December 2026 we added two things to the pack, in `acces-logo-pack/` and in the ZIP: the
@@ -743,7 +749,8 @@ A SharePoint administrator does this step, after B5.
 **Still open.** Steps 2–5 use Microsoft's SharePoint Online Management Shell, which runs only on
 Windows, and the owner has no Windows computer. The way that works on a Mac or Linux computer is
 PnP.PowerShell, run in PowerShell 7. PnP.PowerShell needs an app registration of its own in Entra.
-Its steps aren't written yet: tell the agent when you're ready for them.
+Its steps aren't written yet: tell the agent when you're ready for them. Until then, use the
+templates on the web (at the end of this step).
 
 Register only `Templates` and `Logos`. **Don't register `Canva kits`** as an organization assets
 library: its kits are only for people who open the Brand Guide site, and they aren't Office
@@ -803,6 +810,32 @@ templates or pictures to pick.
    1. In PowerPoint on your computer, **File → New**, the tab with ACCES's name shows **ACCES
       presentation**. In Word, it shows the two letterheads.
    2. On a SharePoint page, adding a picture, **Your organization** shows the Logos library.
+
+**Until B8 is done: the templates on the web.** On 2026-12-31, the owner added the three Office
+templates to the `Templates` library's **+ New** menu. Anyone who can edit the site can start a
+document from one in a web browser (the guide's Templates page, "Using the templates on the web").
+Everyone else at ACCES can only read the site, so they don't see **+ New**.
+
+As the site's owner, to add a template to **+ New** again, for example after it changes:
+
+1. Download the template file from the `Templates` library: select **⋯** beside it, then
+   **Download**. Don't use the public brand kit's copy: its name has hyphens, and **+ New** takes
+   its name from the file.
+2. In the `Templates` library, select **+ New**, then **+ Add template**, and upload the file. If it
+   asks whether to replace the one already there, select **Replace**.
+3. Expected: **+ New** offers it by its name, such as `ACCES letterhead`.
+
+These are copies: a publish doesn't change them. When a template changes, add it again after the
+publish.
+
+To use one:
+
+1. In the `Templates` library, select **+ New**, then the template.
+2. Word on the web may ask "The document you are trying to open is a template. Would you like to
+   open and edit as a standard document?" Select **Yes**: that's expected, and it opens a new
+   document.
+3. The new document is saved in the `Templates` library, where everyone at ACCES can open it. Move
+   it before you type anything private: select **⋯** beside it, then **Move to**.
 
 ## 6. When a publish fails
 

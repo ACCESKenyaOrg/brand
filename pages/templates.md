@@ -30,8 +30,28 @@ Microsoft's conditions:
 - **Desktop apps:** Word and PowerPoint, with Microsoft 365 Apps version 2002 or later.
 - **PowerPoint on the web:** only with an Office 365 E3 or E5 licence. There, the templates aren't
   in the **New** menu: on PowerPoint's start page, select **Office Template Library**.
-- **Word on the web:** never. Use Word on your computer instead.
+- **Word on the web:** never. Use Word on your computer. If you can edit the Brand Guide site, you
+  can also use the templates on the web (below).
 - **Timing:** after setup, it can take up to 24 hours before the templates appear.
+
+## Using the templates on the web
+
+If you can edit the Brand Guide site, you can start a letter or a presentation from our templates in
+your web browser, without Word or PowerPoint on your computer:
+
+1. Open the [Templates library](https://acceskenya.sharepoint.com/sites/BrandGuide/Templates) on
+   the Brand Guide site.
+2. Select **+ New**, then **ACCES letterhead**, **ACCES Foundation letterhead** or **ACCES
+   presentation**.
+3. If it asks "The document you are trying to open is a template. Would you like to open and edit
+   as a standard document?", select **Yes**. That's expected: it opens a new document from the
+   template.
+4. Your new document is saved in the Templates library, where everyone at ACCES can open it. Move
+   it before you type anything private: in the library, select **⋯** beside it, then **Move to**,
+   and choose a folder.
+
+Most people at ACCES can only read the site, so they don't see **+ New**. Download the template
+instead.
 
 ## Or download them
 
