@@ -37,8 +37,8 @@ can find them on GitHub. Only the public brand kit and its "Source code" downloa
 A Canva kit must hold nothing private.
 
 The checks on every pull request (section 3) refuse any other email address, phone number or ID they
-find in a page, this README, the code or a template. Once B4, step 4 is done, a pull request can't
-be merged until they pass.
+find in a page, this README, the code or a template. A pull request can't be merged until they pass
+(B4, step 4).
 
 ## 2. Where things are
 
@@ -260,9 +260,8 @@ request can't reach SharePoint or the Release.
 
 ## 5. The owner's steps
 
-> **Still to do: B4, step 4.** It stops anyone merging a pull request into `main` before its checks
-> pass. Everything else in B1–B4 was done on 2026-12-15, apart from B4, step 1, part 4. That part,
-> and B6, B7 and B8, were done on 2026-12-31.
+> **Nothing is left to do.** B1–B4 were done on 2026-12-15, apart from B4, step 1, part 4, and B4,
+> step 4. Those two, and B6, B7 and B8, were done on 2026-12-31.
 
 B1–B4 come before the first publish, about 35 minutes in all. They're written in full, for the
 record and in case one must be done again. B5–B8 come after the first publish, about 30 minutes in
@@ -485,7 +484,7 @@ anything.
 
 #### B4. GitHub: Actions, the Microsoft values, the alerts and `main` (about 10 minutes)
 
-Done on 2026-12-15, except step 1, part 4 (done on 2026-12-31) and step 4 (still to do).
+Done on 2026-12-15, except step 1, part 4, and step 4, both done on 2026-12-31.
 
 1. Set up Actions:
    1. Open <https://github.com/ACCESKenyaOrg/brand/settings/actions> (on the repository,
@@ -519,8 +518,8 @@ Done on 2026-12-15, except step 1, part 4 (done on 2026-12-31) and step 4 (still
    This is a setting of your GitHub account, so if you set it for the website, it's already on.
    GitHub emails whoever started the run: for a merge, whoever merged it.
 
-4. **Still to do:** protect `main`, so nothing is merged into it until its checks pass. Do this once
-   the guide is on `main`: from then on, nothing reaches `main` but a pull request.
+4. Protect `main`, so nothing is merged into it until its checks pass. Do this once the guide is on
+   `main`: from then on, nothing reaches `main` but a pull request.
    1. Open <https://github.com/ACCESKenyaOrg/brand/settings/rules> (on the repository, **Settings →
       Rules → Rulesets**).
    2. Select **New ruleset**, then **New branch ruleset**.
@@ -530,7 +529,9 @@ Done on 2026-12-15, except step 1, part 4 (done on 2026-12-31) and step 4 (still
    6. Under **Target branches**, select **Add target**, then **Include default branch**.
    7. Under **Branch rules**, keep **Restrict deletions** and **Block force pushes** ticked.
    8. Tick **Require a pull request before merging**, and set **Required approvals** to **0**. You
-      open and merge your own pull requests, and GitHub doesn't let you approve your own.
+      open and merge your own pull requests, and GitHub doesn't let you approve your own. GitHub
+      also ticks **Require an additional approval for unattributed Copilot pull requests** for you.
+      Leave it: with 0 approvals required, it has no effect.
    9. Tick **Require status checks to pass**. Select **Add checks**, type `Verify`, and select it
       (or the **+** beside the box): it's the **Checks** workflow's job. Don't add **Build the guide
       and the kit**: it runs only when a pull request changes what it builds, so a pull request
