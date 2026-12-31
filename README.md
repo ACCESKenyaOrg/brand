@@ -28,7 +28,9 @@ private ever goes in it:
 - no email address but `info@acceskenya.org`, and no phone number but `+1 604 688 4880`;
 - no SharePoint or Entra IDs. The site's address is fine, and so are GitHub's public numbers for the
   organization and this repository, `365297173` and `1498590631`;
-- no person's name in a template's document properties: their author is `ACCES`.
+- no person's name in a template's document properties: their author is `ACCES`;
+- no example photo, in anything published here, that shows an identifiable child. Example photos
+  must show only adults already published on acceskenya.org.
 
 This holds for the Canva kits too. They're in this repository, in `assets/canva-kits/`, so anyone
 can find them on GitHub. Only the public brand kit and its "Source code" downloads leave them out.
@@ -258,11 +260,9 @@ request can't reach SharePoint or the Release.
 
 ## 5. The owner's steps
 
-> **Still to do: B4, step 1, part 4, and B4, step 4.** Part 4 makes a pull request from someone
-> outside ACCESKenyaOrg wait for your approval before its checks run. While you're on that page,
-> check part 2 too: if it lists the actions allowed, the list must include
-> `actions/download-artifact@*`. Step 4 stops anyone merging a pull request into `main` before its
-> checks pass. Everything else in B1–B4 was done on 2026-12-15, and B6, B7 and B8 on 2026-12-31.
+> **Still to do: B4, step 4.** It stops anyone merging a pull request into `main` before its checks
+> pass. Everything else in B1–B4 was done on 2026-12-15, apart from B4, step 1, part 4. That part,
+> and B6, B7 and B8, were done on 2026-12-31.
 
 B1–B4 come before the first publish, about 35 minutes in all. They're written in full, for the
 record and in case one must be done again. B5–B8 come after the first publish, about 30 minutes in
@@ -485,7 +485,7 @@ anything.
 
 #### B4. GitHub: Actions, the Microsoft values, the alerts and `main` (about 10 minutes)
 
-Done on 2026-12-15, except step 1, part 4, and step 4, which are still to do.
+Done on 2026-12-15, except step 1, part 4 (done on 2026-12-31) and step 4 (still to do).
 
 1. Set up Actions:
    1. Open <https://github.com/ACCESKenyaOrg/brand/settings/actions> (on the repository,
@@ -496,7 +496,7 @@ Done on 2026-12-15, except step 1, part 4, and step 4, which are still to do.
       in the box. Select **Save** below it.
    3. Under **Workflow permissions**, keep **Read repository contents and packages permissions**.
       Each job asks for the little more it needs.
-   4. **Still to do:** under **Approval for running fork pull request workflows from
+   4. Under **Approval for running fork pull request workflows from
       contributors**, select **Require approval for all external contributors**, then **Save**
       below it. From then on, a pull request from anyone who isn't a member of ACCESKenyaOrg runs
       nothing until you've looked at it: on the pull request, select **Files changed** and read the
@@ -568,7 +568,7 @@ stranger's pull request wait for you before it runs at all.
    - Guide: https://acceskenya.sharepoint.com/sites/BrandGuide/Guide (made by the publisher)
    - Canva kits: https://acceskenya.sharepoint.com/sites/BrandGuide/Canva%20kits (already there)
 
-   Files uploaded: 161
+   Files uploaded: 165
 
    SharePoint pages: published (8)
    ```
@@ -1000,12 +1000,12 @@ them in this repository:
 
 - **Add a Canva kit:** it takes one commit, with no change to the code.
   1. In `assets/canva-kits/`, make a folder named as SharePoint should show it, such as
-     `Holiday postcard`.
+     `Holiday postcard kit`.
   2. Put the kit's two files in it, under the names they were delivered with: one PDF of steps and
      one ZIP of files. Never rename them: the steps name both files, and the owner sends people
      links to them.
   3. In `pages/templates.md`, under `## Canva kits`, add a line that starts with the folder's name
-     in bold, and says what the kit is for: `- **Holiday postcard:** …`.
+     in bold, and says what the kit is for: `- **Holiday postcard kit:** …`.
 
   That's all. The publisher finds the folder by itself and uploads it to the Canva kits library,
   and the checks fail if a folder has no line on the page, a line has no folder, or the folder

@@ -79,6 +79,15 @@ you're outside ACCES and need one, write to <info@acceskenya.org>.
 - **Instagram kit:** our Instagram posts and stories. It sets up our Brand Kit in Canva, builds
   four Brand Templates (an update, a success story, and a giving campaign as a post and as a
   story), and shows how to make a post from one.
+- **Report templates kit:** our printed reports. It builds two Brand Templates, the Annual report
+  and the Back to School report, both half-letter booklets, and shows how to make each year's
+  report and its PDFs for the printer and for the website and email.
+- **Holiday postcard kit:** our holiday postcard, mailed each November. It builds one Brand
+  Template, a 9 × 6 in card with a photo on the front, and our gift catalogue and the address on
+  the back, and shows how to make each year's card and have it printed.
+
+The other two kits use our Brand Kit in Canva. If it isn't set up yet, start with section 2 of the
+Instagram kit's guide.
 
 ## Newsletters
 
